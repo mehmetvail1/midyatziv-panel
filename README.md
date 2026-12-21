@@ -9,7 +9,7 @@ Logo GO3 Start  --LogoAktarim.exe (yalnızca okur)-->  aktarım dosyası (.json)
 ```
 
 - `app/` – web sitesinin kaynak kodu (Flutter web). `app/web/` sayfa iskeleti, `app/lib/` ekranlar.
-- `supabase/` – veritabanı şeması ve fonksiyonları. SQL Editor'de sırayla 01, 02, 03, 04 çalıştırılır
+- `supabase/` – veritabanı şeması ve fonksiyonları. SQL Editor'de sırayla 01, 02, 03, 04, 05 çalıştırılır
   (`04_guvenlik.sql` içine kendi kullanıcı adınızı yazın).
 - `logo_aktarim/` – Logo verilerini bir kez siteye aktarmak için çift tıklanan Windows programı (`logo_aktarim/KURULUM.txt`).
 - `.github/workflows/derle.yml` – `main` dalına her gönderimde testleri çalıştırır, siteyi ve Logo Aktarım programını derler.
@@ -33,6 +33,8 @@ Bilgisayarda deneme: `cd app && flutter run -d chrome --dart-define=SUPABASE_URL
 |---|---|
 | 0.1.0 – 0.5.0 | Android uygulaması dönemi (Logo'yu köprü servis üzerinden okuyan sürümler) |
 | 0.6.0 | Supabase bulut veritabanı, kullanıcı girişi, koli/paket/adet birimleri, doğrudan fatura/kasa kaydı, Logo aktarımı |
+| 0.6.8 | Bilgisayara şifreli yedek indirme ve geri yükleme (`05_yedek.sql`), Logo aktarım kontrol raporu |
+| 0.6.5 | Koli / paket / adet girişi netleştirildi |
 | 0.6.4 | Sitenin adı Midyatziv Panel oldu |
 | 0.6.3 | Köprü servis yerine yalnızca aktarım dosyası üreten LogoAktarim.exe |
 | 0.6.2 | Otomatik testler (ekranlar, işlemler, veritabanı); demo modunda kayıt ve ürün detayı hataları düzeltildi |

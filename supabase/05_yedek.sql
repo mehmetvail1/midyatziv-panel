@@ -1,0 +1,125 @@
+-- =====================================================================
+-- Midyatziv Panel - bilgisayara yedek ve Logo kontrol raporu (0.6.8)
+-- 01-04'ten sonra bir kez çalıştırılır; tekrar çalıştırmak zararsızdır. Veri silmez.
+--
+-- yedek_al()            : bütün verileri tek JSON olarak verir (site bunu şifreleyip indirir)
+-- yedek_indirildi()     : son yerel yedeğin zamanını kaydeder
+-- yedek_durum()         : son yerel yedeğin zamanı
+-- yedek_geri_yukle(p)   : yedek_al() çıktısını geri yükler; mevcut veriler bu yedektekilerle DEĞİŞİR
+-- logo_kontrol()        : Logo'dan aktarılan kart sayıları ve açılış toplamları
+-- =====================================================================
+
+create table if not exists ayar (
+  anahtar     text primary key,
+  deger       jsonb,
+  guncelleme  timestamptz not null default now()
+);
+alter table ayar enable row level security;
+drop policy if exists giris_yapan on ayar;
+create policy giris_yapan on ayar for all to authenticated using ((select yetkili_mi())) with check ((select yetkili_mi()));
+revoke all on ayar from anon;
+grant select, insert, update, delete on ayar to authenticated;
+
+-- Yedeğe giren tablolar; geri yüklemede bu sırayla yazılır, tersiyle silinir (yabancı anahtarlar).
+create or replace function _yedek_tablolari() returns text[]
+language sql immutable as $$
+  select array['ambar','urun','urun_birim','fiyat','cari','kasa','fatura','fatura_satir',
+               'stok_hareket','kasa_hareket','cari_hareket','numara']
+$$;
+
+create or replace function yedek_al() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  t text; v jsonb; tablolar jsonb := '{}'; sayilar jsonb := '{}';
+begin
+  if not yetkili_mi() then raise exception 'Yedek almaya yetkiniz yok'; end if;
+  foreach t in array _yedek_tablolari() loop
+    execute format('select coalesce(jsonb_agg(to_jsonb(x) order by %s), ''[]'') from %I x',
+                   case t when 'ambar' then 'x.no' when 'numara' then 'x.anahtar' else 'x.id' end, t)
+      into v;
+    tablolar := tablolar || jsonb_build_object(t, v);
+    sayilar := sayilar || jsonb_build_object(t, jsonb_array_length(v));
+  end loop;
+  return jsonb_build_object('bicim', 'midyatziv-yedek', 'surum', 1, 'tarih', now(),
+                            'sayilar', sayilar, 'tablolar', tablolar);
+end $$;
+
+create or replace function yedek_indirildi() returns timestamptz
+language plpgsql security definer set search_path = public as $$
+begin
+  if not yetkili_mi() then raise exception 'Yetkiniz yok'; end if;
+  insert into ayar (anahtar, deger, guncelleme) values ('son_yerel_yedek', to_jsonb(now()), now())
+  on conflict (anahtar) do update set deger = excluded.deger, guncelleme = now();
+  return now();
+end $$;
+
+create or replace function yedek_durum() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when yetkili_mi() then
+    jsonb_build_object('son_yerel_yedek', (select deger from ayar where anahtar = 'son_yerel_yedek'))
+  end
+$$;
+
+-- Bütün işlem tek parça çalışır: bir tabloda hata olursa hiçbir şey değişmez.
+create or replace function yedek_geri_yukle(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  t text; liste text[] := _yedek_tablolari(); i int; n int; sayilar jsonb := '{}'; v_seq text;
+begin
+  if not yetkili_mi() then raise exception 'Geri yüklemeye yetkiniz yok'; end if;
+  if p->>'bicim' is distinct from 'midyatziv-yedek' or jsonb_typeof(p->'tablolar') is distinct from 'object' then
+    raise exception 'Bu bir Midyatziv Panel yedeği değil';
+  end if;
+  if (p->>'surum')::int > 1 then
+    raise exception 'Yedek sitenin daha yeni bir sürümüyle alınmış; önce siteyi güncelleyin';
+  end if;
+  foreach t in array liste loop
+    if jsonb_typeof(p->'tablolar'->t) is distinct from 'array' then
+      raise exception 'Yedekte % tablosu eksik', t;
+    end if;
+  end loop;
+
+  for i in reverse array_length(liste, 1) .. 1 loop
+    execute format('delete from %I', liste[i]);
+  end loop;
+
+  foreach t in array liste loop
+    execute format('insert into %1$I select * from jsonb_populate_recordset(null::%1$I, $1)', t)
+      using p->'tablolar'->t;
+    get diagnostics n = row_count;
+    sayilar := sayilar || jsonb_build_object(t, n);
+    v_seq := case when exists (select 1 from information_schema.columns
+                               where table_schema = 'public' and table_name = t and column_name = 'id')
+                  then pg_get_serial_sequence(t, 'id') end;
+    if v_seq is not null then
+      execute format('select setval(%L, coalesce((select max(id) from %I), 0) + 1, false)', v_seq, t);
+    end if;
+  end loop;
+  return jsonb_build_object('sayilar', sayilar);
+end $$;
+
+-- Logo'dan gelen kartların sayısı ve "Logo devir" açılışlarının toplamı. Site bunu LogoAktarim'in
+-- Logo'dan okuduğu toplamlarla karşılaştırır.
+create or replace function logo_kontrol() returns jsonb
+language sql stable set search_path = public as $$
+  select jsonb_build_object(
+    'urun', (select count(*) from urun where logo_ref is not null),
+    'cari', (select count(*) from cari where logo_ref is not null),
+    'kasa', (select count(*) from kasa where logo_ref is not null),
+    'cari_bakiye', (select coalesce(sum(borc - alacak), 0) from cari_hareket where tur = 'acilis'),
+    'kasa_bakiye', (select coalesce(sum(giris - cikis), 0) from kasa_hareket where tur = 'acilis'),
+    'stok_miktar', (select coalesce(sum(miktar), 0) from stok_hareket where tur = 'acilis'),
+    'barkod', (select count(distinct b.barkod) from urun_birim b join urun u on u.id = b.urun_id
+                where u.logo_ref is not null and coalesce(b.barkod, '') <> ''),
+    'fiyat', (select count(*) from fiyat f join urun u on u.id = f.urun_id where u.logo_ref is not null))
+$$;
+
+do $$
+declare f text;
+begin
+  foreach f in array array['yedek_al()','yedek_indirildi()','yedek_durum()','yedek_geri_yukle(jsonb)',
+                           'logo_kontrol()','_yedek_tablolari()'] loop
+    execute format('revoke all on function %s from public, anon', f);
+    execute format('grant execute on function %s to authenticated', f);
+  end loop;
+end $$;

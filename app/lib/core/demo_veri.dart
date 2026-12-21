@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 /// Bulut bağlantısı olmadan denemek için bellekte çalışan örnek veritabanı.
@@ -204,8 +205,71 @@ class DemoVeri {
         return null;
       case 'logo_aktar':
         throw Exception('Demo modunda Logo aktarımı yapılmaz. Önce bulut bağlantısını kurun.');
+      case 'yedek_al':
+        return _yedekAl();
+      case 'yedek_geri_yukle':
+        return _yedekYukle(p);
+      case 'yedek_indirildi':
+        _sonYerelYedek = DateTime.now().toUtc().toIso8601String();
+        return _sonYerelYedek;
+      case 'yedek_durum':
+        return {'son_yerel_yedek': _sonYerelYedek};
+      case 'logo_kontrol':
+        bool logo(Map m) => m['logo_ref'] != null;
+        final logoUrun = _urun.where(logo).toList();
+        return {
+          'urun': logoUrun.length, 'cari': _cari.where(logo).length, 'kasa': _kasa.where(logo).length,
+          'cari_bakiye': _y(_cariH.where((h) => h['tur'] == 'acilis').fold(0.0, (t, h) => t + _d(h['borc']) - _d(h['alacak']))),
+          'kasa_bakiye': _y(_kasaH.where((h) => h['tur'] == 'acilis').fold(0.0, (t, h) => t + _d(h['giris']) - _d(h['cikis']))),
+          'stok_miktar': _stokH.where((h) => h['tur'] == 'acilis').fold(0.0, (t, h) => t + _d(h['miktar'])),
+          'barkod': {for (final u in logoUrun) for (final b in (u['birimler'] as List)) if ('${b['barkod'] ?? ''}' != '') b['barkod']}.length,
+          'fiyat': logoUrun.fold(0, (t, u) => t + (u['fiyatlar'] as List).length),
+        };
     }
     throw Exception('Demo: bilinmeyen işlem $fn');
+  }
+
+  // ------------------------------------------------------------- yedek
+  static String? _sonYerelYedek;
+
+  static Map<String, List<Map<String, dynamic>>> get _tablolar => {
+        'ambar': _ambar, 'urun': _urun, 'cari': _cari, 'kasa': _kasa, 'fatura': _fatura,
+        'stok_hareket': _stokH, 'cari_hareket': _cariH, 'kasa_hareket': _kasaH,
+      };
+
+  /// Supabase'deki yedek_al() ile aynı biçim (tablolar demo veritabanının kendi yapısında).
+  static Map<String, dynamic> _yedekAl() {
+    final kopya = jsonDecode(jsonEncode({
+      for (final e in _tablolar.entries) e.key: e.value,
+      'numara': [for (final e in _numara.entries) {'anahtar': e.key, 'son': e.value}],
+    })) as Map<String, dynamic>;
+    return {
+      'bicim': 'midyatziv-yedek', 'surum': 1, 'demo': true, 'sira': _sira,
+      'tarih': DateTime.now().toUtc().toIso8601String(),
+      'sayilar': {for (final e in kopya.entries) e.key: (e.value as List).length},
+      'tablolar': kopya,
+    };
+  }
+
+  static Map<String, dynamic> _yedekYukle(Map<String, dynamic> p) {
+    if (p['bicim'] != 'midyatziv-yedek' || p['tablolar'] is! Map) throw Exception('Bu bir Midyatziv Panel yedeği değil');
+    if (p['demo'] != true) throw Exception('Bu yedek bulut verisinden alınmış; demo modunda geri yüklenemez.');
+    final t = Map<String, dynamic>.from(p['tablolar'] as Map);
+    for (final ad in [..._tablolar.keys, 'numara']) {
+      if (t[ad] is! List) throw Exception('Yedekte $ad tablosu eksik');
+    }
+    final sayilar = <String, int>{};
+    for (final e in _tablolar.entries) {
+      e.value
+        ..clear()
+        ..addAll([for (final r in t[e.key] as List) Map<String, dynamic>.from(r as Map)]);
+      sayilar[e.key] = e.value.length;
+    }
+    _numara
+      ..clear()
+      ..addAll({for (final r in t['numara'] as List) '${r['anahtar']}': (r['son'] as num).toInt()});
+    _sira = max(_sira, (p['sira'] as num?)?.toInt() ?? 0);
+    return {'sayilar': sayilar};
   }
 
   static int _urunKaydet(Map<String, dynamic> p) {

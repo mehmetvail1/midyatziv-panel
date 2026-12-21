@@ -15,6 +15,9 @@ yuklenecek bir dosya uretir. Logo'da hicbir kaydi degistirmez.
 3) Program ayni klasore "siteye_aktarim_....json" dosyasini yazar ve klasoru acar.
 4) Web sitesinde Ayarlar > Logo'dan veri aktar ekraninda bu dosyayi secip
    "Buluta aktar" dugmesine basin.
+5) Aktarim bitince site "Kontrol raporu" gosterir: Logo'daki urun, cari, kasa
+   sayilari, cari ve kasa bakiyeleri toplami, stok toplami, barkod ve fiyat
+   sayisi sitedekilerle yan yana. Hepsinde yesil isaret varsa aktarim birebirdir.
 
 Aktarimi istediginiz kadar tekrarlayabilirsiniz: kartlar koduna gore
 guncellenir, acilis bakiyeleri ve acilis stoklari bastan yazilir; sitede

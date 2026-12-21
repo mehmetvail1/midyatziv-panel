@@ -54,6 +54,16 @@
   }
  ],
  "kaynak": "Logo",
+ "kontrol": {
+  "barkod": 3,
+  "cari": 2,
+  "cari_bakiye": -4800.25,
+  "fiyat": 3,
+  "kasa": 1,
+  "kasa_bakiye": 1500.5,
+  "stok_miktar": 516.0,
+  "urun": 2
+ },
  "stoklar": [
   {
    "ambar": 0,

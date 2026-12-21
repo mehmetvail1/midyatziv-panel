@@ -24,6 +24,10 @@ ORNEK = os.path.join(KLASOR, "ornek_cikti.json")
 def sahte_logo(tablolar_var=True, ambar_tablosu=True):
     """Logo GO3 tablolarındaki örnek kayıtları, sorgudaki tablo adına göre döndürür."""
     def sorgu(sql, *params):
+        if "/* kontrol */" in sql:
+            # Logo'daki toplamlar: 2 aktif ürün, 2 cari, 1 kasa; pasif ürün 999'un stoğu sayılmaz
+            return [{"urun": 2, "cari": 2, "kasa": 1, "cari_bakiye": D("-4800.25"), "kasa_bakiye": D("1500.50"),
+                     "stok_miktar": D("516"), "barkod": 3, "fiyat": 3}]
         if "OBJECT_ID" in sql:
             return [{"items": 1 if tablolar_var else None, "invoice": 1 if tablolar_var else None}]
         if "sys.tables" in sql:
@@ -145,6 +149,14 @@ class LogoAktarimTesti(unittest.TestCase):
             self.assertEqual(ilk, "SELECT", s)
             for yasak in ("INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "EXEC", "MERGE", "TRUNCATE"):
                 self.assertNotIn(yasak + " ", s.upper())
+
+    def test_kontrol_toplamlari_dosyada(self):
+        k = uret()["kontrol"]
+        self.assertEqual(set(k), {"urun", "cari", "kasa", "cari_bakiye", "kasa_bakiye", "stok_miktar", "barkod", "fiyat"})
+        # sahte Logo'nun toplamları aktarılan satırlarla tutarlı olmalı (aksi halde örnek yanlış kurulmuş olur)
+        s = uret()
+        self.assertEqual(k["cari_bakiye"], sum(c["bakiye"] for c in s["cariler"]))
+        self.assertEqual(k["stok_miktar"], sum(x["miktar"] for x in s["stoklar"]))
 
     def test_ornek_cikti_guncel(self):
         """Site ve veritabanı testlerinin kullandığı örnek dosya bu programın çıktısıyla aynı olmalı."""

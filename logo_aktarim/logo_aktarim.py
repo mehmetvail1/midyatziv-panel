@@ -13,7 +13,7 @@ import json
 import os
 import sys
 
-SURUM = "0.6.5"
+SURUM = "0.6.8"
 
 
 def taban_klasor():
@@ -107,6 +107,32 @@ def kontrol(sorgu, firma, donem):
                      f"değerlerini kontrol edin. Veritabanında bulunan firmalar: {', '.join(firmalar) or '-'}")
 
 
+AKTIF_URUN = "I.CARDTYPE NOT IN (20,21,22) AND I.ACTIVE=0"
+AKTIF_CARI = "C.CARDTYPE<>22 AND C.ACTIVE=0"
+BORC_ALACAK = "ISNULL(SUM(CASE WHEN L.SIGN=0 THEN L.AMOUNT ELSE -L.AMOUNT END),0)"
+
+
+def logo_toplamlari(sorgu, firma, donem):
+    """Kontrol raporu için Logo'daki toplamlar. Aktarılan satırlardan değil, Logo'dan ayrı sorgularla
+    okunur; site aktarımdan sonra kendi toplamlarını bunlarla karşılaştırır."""
+    T, P = tablolar(firma, donem)
+    r = sorgu(f"""SELECT
+        (SELECT COUNT(*) FROM {T('ITEMS')} I WHERE {AKTIF_URUN}) AS urun,
+        (SELECT COUNT(*) FROM {T('CLCARD')} C WHERE {AKTIF_CARI}) AS cari,
+        (SELECT COUNT(*) FROM {T('KSCARD')} K WHERE K.ACTIVE=0) AS kasa,
+        (SELECT {BORC_ALACAK} FROM {P('CLFLINE')} L JOIN {T('CLCARD')} C ON C.LOGICALREF=L.CLIENTREF
+           WHERE L.CANCELLED=0 AND {AKTIF_CARI}) AS cari_bakiye,
+        (SELECT {BORC_ALACAK} FROM {P('KSLINES')} L JOIN {T('KSCARD')} K ON K.LOGICALREF=L.CARDREF
+           WHERE L.CANCELLED=0 AND K.ACTIVE=0) AS kasa_bakiye,
+        (SELECT ISNULL(SUM(S.ONHAND),0) FROM {P('GNTOTST')} S JOIN {T('ITEMS')} I ON I.LOGICALREF=S.STOCKREF
+           WHERE S.INVENNO>=0 AND {AKTIF_URUN}) AS stok_miktar,
+        (SELECT COUNT(DISTINCT LTRIM(RTRIM(B.BARCODE))) FROM {T('UNITBARCODE')} B
+           JOIN {T('ITEMS')} I ON I.LOGICALREF=B.ITEMREF WHERE LTRIM(RTRIM(B.BARCODE))<>'' AND {AKTIF_URUN}) AS barkod,
+        (SELECT COUNT(*) FROM {T('PRCLIST')} F JOIN {T('ITEMS')} I ON I.LOGICALREF=F.CARDREF
+           WHERE F.ACTIVE=0 AND F.PTYPE IN (1,2) AND {AKTIF_URUN}) AS fiyat /* kontrol */""")
+    return r[0] if r else {}
+
+
 def disa_aktar(sorgu, firma, donem, bugun=None):
     """Logo'daki kartları, birimleri, fiyatları, bakiyeleri ve stokları tek sözlükte toplar."""
     T, P = tablolar(firma, donem)
@@ -180,6 +206,7 @@ def disa_aktar(sorgu, firma, donem, bugun=None):
         u["fiyatlar"] = [dict(p, birim=(p["birim"] or u["ana_birim"]).strip().upper()) for p in fiyat.get(u["ref"], [])]
     sonuc["urunler"] = urunler
 
+    sonuc["kontrol"] = logo_toplamlari(sorgu, firma, donem)
     kodlar = {u["ref"]: u["kod"] for u in urunler}
     sonuc["stoklar"] = [{"kod": kodlar[r["urun"]], "ambar": r["ambar"], "miktar": r["miktar"]}
                         for r in sorgu(f"""SELECT STOCKREF AS urun, INVENNO AS ambar, ONHAND AS miktar
