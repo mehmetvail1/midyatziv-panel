@@ -47,6 +47,10 @@ void main() {
       await modul('Raporlar', () async {
         expect(find.text('Cari hesap durumu (tüm dönem)'), findsOneWidget);
       });
+      await modul('Yedekleme', () async {
+        expect(find.text('Yedeği bilgisayara indir'), findsOneWidget);
+        expect(find.text('Yedekten geri yükle'), findsOneWidget);
+      });
 
       await dokun(t, find.byTooltip('Ayarlar'));
       expect(find.text('Demo modu'), findsWidgets);

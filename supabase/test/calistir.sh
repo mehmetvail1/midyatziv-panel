@@ -5,6 +5,7 @@
 set -euo pipefail
 klasor="$(cd "$(dirname "$0")" && pwd)"
 kok="$(dirname "$klasor")"
+python3 "$klasor/where_denetimi.py"
 
 if [ -z "${PGHOST:-}" ]; then
   bin="$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)"
