@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/bicim.dart';
 import '../core/yetki.dart';
+import 'kart_formlari.dart' show yeniKasaEkle;
 import 'secici.dart';
 
 const kasaIslemleri = <String, String>{
@@ -48,13 +49,24 @@ class _KasaFormuState extends State<KasaFormu> {
       _tutar.text = sayiYaz(sayiOf(i['giris']) > 0 ? i['giris'] : i['cikis']);
       _aciklama.text = metin(i['aciklama']);
     }
-    Api.get('/api/kasa').then((r) {
+    _kasalariYukle();
+  }
+
+  Future<void> _kasalariYukle([int? sec]) async {
+    try {
+      final r = await Api.get('/api/kasa');
       if (!mounted) return;
       setState(() {
         _kasalar = ((r as Map)['kayitlar'] as List).cast<Map<String, dynamic>>();
+        if (sec != null && _kasalar.any((k) => k['ref'] == sec)) _kasaId = sec;
         _kasaId ??= _kasalar.isEmpty ? null : (_kasalar.first['ref'] as num).toInt();
       });
-    }).catchError((_) {});
+    } catch (_) {}
+  }
+
+  Future<void> _kasaEkle() async {
+    final id = await yeniKasaEkle(context);
+    if (id != null) await _kasalariYukle(id);
   }
 
   @override
@@ -93,7 +105,7 @@ class _KasaFormuState extends State<KasaFormu> {
   Future<void> _kaydet() async {
     final tutar = sayiCoz(_tutar.text);
     String? hata;
-    if (_kasaId == null) hata = 'Kasa seçin (Kasa ekranından kasa tanımlayabilirsiniz)';
+    if (_kasaId == null) hata = 'Kasa seçin ya da yanındaki + ile yeni kasa ekleyin';
     if (_cariGerekli && _cari == null) hata ??= 'Cari hesap seçin';
     if (tutar == null || tutar <= 0) hata ??= 'Tutar girin';
     if (hata != null) {
@@ -143,16 +155,26 @@ class _KasaFormuState extends State<KasaFormu> {
           style: TextStyle(color: Theme.of(context).hintColor, fontSize: 13),
         ),
         const SizedBox(height: 16),
-        DropdownButtonFormField<int>(
-          value: _kasalar.any((k) => k['ref'] == _kasaId) ? _kasaId : null,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Kasa', border: OutlineInputBorder(), prefixIcon: Icon(Icons.point_of_sale)),
-          items: [
-            for (final k in _kasalar)
-              DropdownMenuItem(value: (k['ref'] as num).toInt(), child: Text('${k['kod']}  ${metin(k['ad'])}')),
-          ],
-          onChanged: (v) => setState(() => _kasaId = v),
-        ),
+        Row(children: [
+          Expanded(
+            child: DropdownButtonFormField<int>(
+              value: _kasalar.any((k) => k['ref'] == _kasaId) ? _kasaId : null,
+              isExpanded: true,
+              decoration: InputDecoration(
+                  labelText: 'Kasa',
+                  hintText: _kasalar.isEmpty ? 'Kasa yok, + ile ekleyin' : null,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.point_of_sale)),
+              items: [
+                for (final k in _kasalar)
+                  DropdownMenuItem(value: (k['ref'] as num).toInt(), child: Text('${k['kod']}  ${metin(k['ad'])}')),
+              ],
+              onChanged: (v) => setState(() => _kasaId = v),
+            ),
+          ),
+          const SizedBox(width: 4),
+          IconButton.filledTonal(tooltip: 'Yeni kasa', onPressed: _kasaEkle, icon: const Icon(Icons.add)),
+        ]),
         if (_cariGerekli) ...[
           const SizedBox(height: 12),
           SecimAlani(

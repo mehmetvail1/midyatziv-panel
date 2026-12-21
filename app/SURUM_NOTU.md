@@ -1,3 +1,12 @@
+## Midyatziv Panel 0.7.4 — Kasa işleminden yeni kasa
+
+Veritabanı değişmedi.
+
+- Kasa işlemi ekranında (tahsilat, ödeme, masraf / gelir) kasa listesinin yanında "+" düğmesi var; eklenen kasa
+  seçilmiş gelir.
+- Yeni kasa penceresinde önce kasa adı yazılır; kod boş bırakılırsa addan önerilir (ör. "Çarşı Şubesi" ->
+  CARSI-SUBESI, aynı kod varsa -2, -3 eklenir). Fatura ve Kasa ekranındaki kasa ekleme de böyle.
+
 ## Midyatziv Panel 0.7.3 — Faturadan yeni kasa, veresiye fatura
 
 Veritabanı değişmedi.

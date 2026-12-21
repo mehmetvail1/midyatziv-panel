@@ -276,10 +276,10 @@ void main() {
     await dokun(t, find.text('Peşin tahsil edildi (kasaya)'));
     expect(find.text('Henüz kasa tanımlı değil, bu yüzden kasa seçilemiyor.'), findsOneWidget);
     await dokun(t, find.text('Kasa ekle'));
-    await t.enterText(find.widgetWithText(TextField, 'Kasa kodu (ör. 100.01)'), '100.01');
-    await t.enterText(find.widgetWithText(TextField, 'Kasa adı'), 'Dükkan kasası');
+    await t.enterText(find.widgetWithText(TextField, 'Kasa adı *'), 'Dükkan kasası');
     await dokun(t, find.text('Ekle'));
-    expect(find.text('100.01  Dükkan kasası'), findsOneWidget);
+    // Kod boş bırakıldı: addan önerilir.
+    expect(find.text('DUKKAN-KASASI  Dükkan kasası'), findsOneWidget);
     // Veresiye de kaydedilebilir.
     await dokun(t, find.text('Peşin tahsil edildi (kasaya)'));
     await dokun(t, find.text('Kaydet'));
@@ -293,11 +293,32 @@ void main() {
     await dokun(t, find.text('Yeni işlem'));
     await dokun(t, find.text('Perakende satış faturası'));
     await dokun(t, find.byTooltip('Yeni kasa'));
-    await t.enterText(find.widgetWithText(TextField, 'Kasa kodu (ör. 100.01)'), '100.09');
-    await t.enterText(find.widgetWithText(TextField, 'Kasa adı'), 'Şube kasası');
+    await t.enterText(find.widgetWithText(TextField, 'Kasa adı *'), 'Şube kasası');
+    await t.enterText(find.widgetWithText(TextField, 'Kasa kodu (boş bırakılabilir)'), '100.09');
     await dokun(t, find.text('Ekle'));
     expect(find.text('100.09  Şube kasası'), findsOneWidget); // yeni kasa seçilir
     expect((await oku(t, '/api/kasa'))['kayitlar'].any((k) => k['kod'] == '100.09'), isTrue);
+  });
+
+  testWidgets('Kasa işleminden adı verilerek yeni kasa eklenir ve seçilir', (t) async {
+    await uygulamayiAc(t);
+    await dokun(t, find.text('Yeni işlem'));
+    await dokun(t, find.text('Masraf / gelir'));
+    await dokun(t, find.byTooltip('Yeni kasa'));
+    await t.enterText(find.widgetWithText(TextField, 'Kasa adı *'), 'Çarşı Şubesi');
+    await dokun(t, find.text('Ekle'));
+    expect(find.text('CARSI-SUBESI  Çarşı Şubesi'), findsOneWidget);
+    // Aynı adla ikinci kasa: kod kendiliğinden -2 alır.
+    await dokun(t, find.byTooltip('Yeni kasa'));
+    await t.enterText(find.widgetWithText(TextField, 'Kasa adı *'), 'Çarşı Şubesi');
+    await dokun(t, find.text('Ekle'));
+    expect(find.text('CARSI-SUBESI-2  Çarşı Şubesi'), findsOneWidget);
+    // Ad boşsa eklenmez.
+    await dokun(t, find.byTooltip('Yeni kasa'));
+    await dokun(t, find.text('Ekle'));
+    expect(find.text('Kasa adını yazın'), findsOneWidget);
+    await dokun(t, find.text('Vazgeç'));
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('Fatura iptal edilince listede İPTAL görünür ve stok geri gelir', (t) async {

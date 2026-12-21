@@ -96,13 +96,11 @@ class _FaturaFormuState extends State<FaturaFormu> {
   }
 
   Future<void> _kasaEkle() async {
-    if (await yeniKasaEkle(context)) {
-      await _kasalariYukle(ilkOtomatik: false);
-      // Yeni eklenen kasa (en büyük numaralı) seçilir.
-      if (mounted && _kasalar.isNotEmpty) {
-        setState(() => _kasaId = _kasalar.map((k) => (k['ref'] as num).toInt()).reduce((a, b) => a > b ? a : b));
-      }
-    }
+    final id = await yeniKasaEkle(context);
+    if (id == null) return;
+    await _kasalariYukle(ilkOtomatik: false);
+    // Yeni eklenen kasa seçilir.
+    if (mounted && _kasalar.any((k) => k['ref'] == id)) setState(() => _kasaId = id);
   }
 
   Future<void> _yukle() async {
