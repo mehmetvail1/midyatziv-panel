@@ -60,8 +60,6 @@ class DemoVeri {
       const {'tahsilat': 'Tahsilat', 'odeme': 'Ödeme', 'acilis': 'Açılış / Devir', 'masraf': 'Masraf', 'gelir': 'Gelir'}[t] ?? t;
 
   // ----------------------------------------------------------- örnek veri
-  static bool _hazirlandi = false; // örnek veriler yazılırken günlük tutulmaz
-
   static void _hazirla() {
     if (_hazir) return;
     _hazir = true;
@@ -169,7 +167,6 @@ class DemoVeri {
         });
       }
     }
-    _hazirlandi = true;
   }
 
   // ------------------------------------------------------------- yazma
@@ -177,17 +174,6 @@ class DemoVeri {
     _hazirla();
     // Ekranlar Supabase'deki gibi kayıt fonksiyonlarına {'p': {...}} gönderir.
     if (p['p'] is Map) p = Map<String, dynamic>.from(p['p'] as Map);
-    if (_hazir && _hazirlandi) {
-      const ad = {
-        'urun_kaydet': ('urun', 'kod'), 'cari_kaydet': ('cari', 'kod'), 'fatura_kaydet': ('fatura', 'tarih'),
-        'kasa_islem_kaydet': ('kasa_hareket', 'tur'),
-      };
-      final a = ad[fn];
-      if (a != null) _gunlukYaz(a.$1, p['id'] == null ? 'ekle' : 'degistir', '${p[a.$2] ?? ''} ${p['ad'] ?? ''}'.trim());
-      if (fn == 'fatura_iptal') _gunlukYaz('fatura', 'iptal', '#${p['p_id']}');
-      if (fn == 'fatura_sil') _gunlukYaz('fatura', 'sil', '#${p['p_id']}');
-      if (fn == 'kasa_islem_sil') _gunlukYaz('kasa_hareket', 'sil', '#${p['p_id']}');
-    }
     switch (fn) {
       case 'urun_kaydet':
         return _urunKaydet(p);
@@ -219,28 +205,6 @@ class DemoVeri {
         return null;
       case 'logo_aktar':
         throw Exception('Demo modunda Logo aktarımı yapılmaz. Önce bulut bağlantısını kurun.');
-      case 'benim_rolum':
-        return {'rol': 'admin', 'aktif': true, 'izinler': {}};
-      case 'yonetim_kullanicilar':
-        return jsonDecode(jsonEncode(_kullanicilar));
-      case 'yonetim_kullanici_ayarla':
-        final k = _kullanicilar.firstWhere((x) => x['user_id'] == p['p_user'] && x['rol'] == 'kullanici',
-            orElse: () => throw Exception('Kullanıcı bulunamadı (yönetici hesabı buradan değiştirilmez)'));
-        k['aktif'] = p['p_aktif'] ?? k['aktif'];
-        k['izinler'] = Map<String, dynamic>.from((p['p_izinler'] as Map?) ?? const {});
-        _gunlukYaz('kullanici', 'degistir', '${k['eposta']}: ${k['aktif'] == true ? 'giriş açık' : 'giriş kapalı'}');
-        return null;
-      case 'yonetim_sifre':
-        if ('${p['p_sifre'] ?? ''}'.length < 8) throw Exception('Şifre en az 8 karakter olmalı');
-        final k = _kullanicilar.firstWhere((x) => x['user_id'] == p['p_user'] && x['rol'] == 'kullanici',
-            orElse: () => throw Exception('Kullanıcı bulunamadı'));
-        _gunlukYaz('kullanici', 'sifre', '${k['eposta']}: şifre yönetici tarafından değiştirildi');
-        return null;
-      case 'yonetim_gunluk':
-        final ara = '${p['p_ara'] ?? ''}'.toLowerCase();
-        final l = _gunluk.reversed.where((g) => ara.isEmpty || '${g['ozet']} ${g['eposta']}'.toLowerCase().contains(ara)).toList();
-        final s = (p['p_sayfa'] as num?)?.toInt() ?? 0;
-        return {'kayitlar': l.skip(s * 50).take(50).toList(), 'devami': l.length > (s + 1) * 50};
       case 'yedek_al':
         return _yedekAl();
       case 'yedek_geri_yukle':
@@ -264,17 +228,6 @@ class DemoVeri {
     }
     throw Exception('Demo: bilinmeyen işlem $fn');
   }
-
-  // ------------------------------------------------------------- yönetim
-  static final List<Map<String, dynamic>> _kullanicilar = [
-    {'user_id': 'demo-admin', 'eposta': 'admin@ticari.app', 'rol': 'admin', 'aktif': true, 'izinler': {}},
-    {'user_id': 'demo-kullanici', 'eposta': 'kullanici@ticari.app', 'rol': 'kullanici', 'aktif': true, 'izinler': {}},
-  ];
-  static final List<Map<String, dynamic>> _gunluk = [];
-  static void _gunlukYaz(String tablo, String islem, String ozet) => _gunluk.add({
-        'id': _gunluk.length + 1, 'zaman': DateTime.now().toUtc().toIso8601String(), 'eposta': 'admin@ticari.app',
-        'tablo': tablo, 'islem': islem, 'ozet': ozet,
-      });
 
   // ------------------------------------------------------------- yedek
   static String? _sonYerelYedek;

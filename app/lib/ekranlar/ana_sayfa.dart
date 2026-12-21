@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/bicim.dart';
-import '../core/yetki.dart';
 import '../main.dart';
 import 'ayarlar_ekrani.dart';
 import 'cari_ekranlari.dart';
@@ -11,7 +10,6 @@ import 'islem_menusu.dart';
 import 'kasa_rapor_ekranlari.dart';
 import 'stok_ekranlari.dart';
 import 'yedek_ekrani.dart';
-import 'yonetim_ekrani.dart';
 
 class _Modul {
   final String ad;
@@ -37,22 +35,8 @@ class _AnaSayfaState extends State<AnaSayfa> {
     _Modul('Alış Faturaları', Icons.local_shipping, Colors.orange, () => const FaturaListeEkrani(tur: 'alis')),
     _Modul('Kasa', Icons.account_balance_wallet, Colors.brown, () => const KasaListeEkrani()),
     _Modul('Raporlar', Icons.bar_chart, Colors.purple, () => const RaporEkrani()),
-  ];
-  static final _yoneticiModulleri = [
     _Modul('Yedekleme', Icons.save_alt, Colors.blueGrey, () => const YedekEkrani()),
-    _Modul('Yönetim', Icons.admin_panel_settings, Colors.red, () => const YonetimEkrani()),
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    _rolYukle();
-  }
-
-  Future<void> _rolYukle() async {
-    await Yetki.yukle();
-    if (mounted) setState(() {});
-  }
 
   Future<void> _ac(Widget ekran) async {
     await Navigator.push(context, MaterialPageRoute(builder: (_) => ekran));
@@ -67,13 +51,7 @@ class _AnaSayfaState extends State<AnaSayfa> {
       appBar: AppBar(
         title: const Text('Midyatziv Panel'),
         actions: [
-          IconButton(
-              onPressed: () {
-                setState(() => _surum++);
-                _rolYukle();
-              },
-              icon: const Icon(Icons.refresh),
-              tooltip: 'Yenile'),
+          IconButton(onPressed: () => setState(() => _surum++), icon: const Icon(Icons.refresh), tooltip: 'Yenile'),
           IconButton(
             onPressed: () async {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => const AyarlarEkrani()));
@@ -104,7 +82,7 @@ class _AnaSayfaState extends State<AnaSayfa> {
                 subtitle: Text('Örnek verilerle çalışıyor; yaptığınız kayıtlar saklanmaz.'),
               ),
             ),
-          if (!demo && Yetki.yonetici) _YedekHatirlatma(key: ValueKey('y$_surum'), ac: _ac),
+          if (!demo) _YedekHatirlatma(key: ValueKey('y$_surum'), ac: _ac),
           _BugunOzet(key: ValueKey(_surum), ac: _ac),
           const SizedBox(height: 8),
           GridView.count(
@@ -115,7 +93,7 @@ class _AnaSayfaState extends State<AnaSayfa> {
             crossAxisSpacing: 10,
             childAspectRatio: 1.5,
             children: [
-              for (final m in [..._moduller, if (Yetki.yonetici) ..._yoneticiModulleri])
+              for (final m in _moduller)
                 Card(
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(

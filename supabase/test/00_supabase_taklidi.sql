@@ -8,11 +8,5 @@ grant execute on function auth.uid() to anon, authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-create table auth.users (id uuid primary key, email text, created_at timestamptz default now(), last_sign_in_at timestamptz,
-                         encrypted_password text, updated_at timestamptz);
-create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid);
-create schema extensions;
-create extension pgcrypto with schema extensions;
-insert into auth.users(id,email) values ('11111111-1111-1111-1111-111111111111','mehmet@ticari.app'),('22222222-2222-2222-2222-222222222222','yabanci@ornek.com'),
-  ('33333333-3333-3333-3333-333333333333','admin@ticari.app');
-insert into auth.sessions(user_id) values ('11111111-1111-1111-1111-111111111111');
+create table auth.users (id uuid primary key, email text, created_at timestamptz default now(), last_sign_in_at timestamptz);
+insert into auth.users(id,email) values ('11111111-1111-1111-1111-111111111111','mehmet@ticari.app'),('22222222-2222-2222-2222-222222222222','yabanci@ornek.com');

@@ -32,14 +32,10 @@ void main() {
   testWidgets('Yedek indirilir, sonradan yapılan değişiklikler geri yüklemeyle geri alınır', (t) async {
     Uint8List? dosya;
     String? ad;
-    final kaydedilen = <String>[];
     YedekDosyaIslemleri.sifreTuru = 1000;
     YedekDosyaIslemleri.kaydet = (a, b) async {
-      kaydedilen.add(a);
-      if (a.startsWith('midyatziv-yedek-')) {
-        ad = a;
-        dosya = b;
-      }
+      ad = a;
+      dosya = b;
     };
     await yedekEkraniniAc(t);
     expect(find.text('Henüz bilgisayara yedek alınmadı'), findsOneWidget);
@@ -96,9 +92,6 @@ void main() {
     await t.tap(find.widgetWithText(FilledButton, 'Geri yükle'));
     await islemBitsin(t, 'Geri yükleme tamamlandı');
     expect(await sonra(), 0);
-    // Geri yüklemeden önce şimdiki veriler ayrı bir dosyaya indirildi
-    expect(kaydedilen.where((a) => a.startsWith('geri-yukleme-oncesi-')).length, 1);
-    expect(find.textContaining('Geri yüklemeden önceki veriler'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 

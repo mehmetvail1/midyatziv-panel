@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../core/api.dart';
-import '../core/yetki.dart';
 import '../main.dart';
 import 'logo_aktar_ekrani.dart';
 import 'yedek_ekrani.dart';
@@ -89,13 +88,13 @@ class _AyarlarEkraniState extends State<AyarlarEkrani> {
                 subtitle: const Text('Oturum açık'),
               ),
               ListTile(leading: const Icon(Icons.password), title: const Text('Şifre değiştir'), onTap: _sifreDegistir),
-              if (Yetki.yonetici) ListTile(
+              ListTile(
                 leading: const Icon(Icons.save_alt),
                 title: const Text('Bilgisayara yedek'),
                 subtitle: const Text('Şifreli yedek indir veya yedekten geri yükle'),
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const YedekEkrani())),
               ),
-              if (Yetki.yonetici) ListTile(
+              ListTile(
                 leading: const Icon(Icons.upload_file),
                 title: const Text('Logo\'dan veri aktar'),
                 subtitle: const Text('LogoAktarim.exe\'nin ürettiği dosyayı yükleyin'),

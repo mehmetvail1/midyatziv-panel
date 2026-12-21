@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/bicim.dart';
-import '../core/yetki.dart';
 import '../core/widgets.dart';
 import 'fatura_formu.dart';
 import 'yonlendir.dart';
@@ -172,13 +171,10 @@ class _FaturaDetayEkraniState extends State<FaturaDetayEkrani> {
         actions: [
           PopupMenuButton<String>(
             onSelected: _islem,
-            itemBuilder: (_) => [
-              const PopupMenuItem(value: 'duzenle', child: ListTile(leading: Icon(Icons.edit), title: Text('Düzenle'))),
-              if (Yetki.izin('fatura_iptal'))
-                const PopupMenuItem(value: 'iptal', child: ListTile(leading: Icon(Icons.block), title: Text('İptal et'))),
-              if (Yetki.izin('fatura_sil'))
-                const PopupMenuItem(
-                    value: 'sil', child: ListTile(leading: Icon(Icons.delete, color: Colors.red), title: Text('Sil'))),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'duzenle', child: ListTile(leading: Icon(Icons.edit), title: Text('Düzenle'))),
+              PopupMenuItem(value: 'iptal', child: ListTile(leading: Icon(Icons.block), title: Text('İptal et'))),
+              PopupMenuItem(value: 'sil', child: ListTile(leading: Icon(Icons.delete, color: Colors.red), title: Text('Sil'))),
             ],
           ),
         ],

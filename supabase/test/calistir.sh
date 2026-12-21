@@ -23,5 +23,4 @@ calis -f "$klasor/00_supabase_taklidi.sql"
 for f in 01_sema 02_islemler 03_okuma; do calis -f "$kok/$f.sql" >/dev/null; done
 sed "s/KULLANICI_ADINIZ@ticari.app/mehmet@ticari.app/" "$kok/04_guvenlik.sql" | calis >/dev/null
 calis -f "$kok/05_yedek.sql" >/dev/null
-calis -f "$kok/06_yonetim.sql" >/dev/null
 calis -o /dev/null -v ornek="$(cat "$(dirname "$kok")/logo_aktarim/test/ornek_cikti.json")" -f "$klasor/veritabani_testi.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //'

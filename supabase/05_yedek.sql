@@ -9,15 +9,6 @@
 -- logo_kontrol()        : Logo'dan aktarılan kart sayıları ve açılış toplamları
 -- =====================================================================
 
--- Yedek alma ve geri yükleme yöneticinin işidir. 06_yonetim.sql kurulana kadar her yetkili kullanıcı
--- yönetici sayılır (aynı tanım 02_islemler.sql'de de var; yalnızca yoksa oluşturulur).
-do $$
-begin
-  if to_regprocedure('public.yonetici_mi()') is null then
-    execute 'create function public.yonetici_mi() returns boolean language sql stable as $f$ select yetkili_mi() $f$';
-  end if;
-end $$;
-
 create table if not exists ayar (
   anahtar     text primary key,
   deger       jsonb,
@@ -41,7 +32,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare
   t text; v jsonb; tablolar jsonb := '{}'; sayilar jsonb := '{}';
 begin
-  if not yonetici_mi() then raise exception 'Yedek almaya yetkiniz yok'; end if;
+  if not yetkili_mi() then raise exception 'Yedek almaya yetkiniz yok'; end if;
   foreach t in array _yedek_tablolari() loop
     execute format('select coalesce(jsonb_agg(to_jsonb(x) order by %s), ''[]'') from %I x',
                    case t when 'ambar' then 'x.no' when 'numara' then 'x.anahtar' else 'x.id' end, t)
@@ -56,7 +47,7 @@ end $$;
 create or replace function yedek_indirildi() returns timestamptz
 language plpgsql security definer set search_path = public as $$
 begin
-  if not yonetici_mi() then raise exception 'Yetkiniz yok'; end if;
+  if not yetkili_mi() then raise exception 'Yetkiniz yok'; end if;
   insert into ayar (anahtar, deger, guncelleme) values ('son_yerel_yedek', to_jsonb(now()), now())
   on conflict (anahtar) do update set deger = excluded.deger, guncelleme = now();
   return now();
@@ -64,7 +55,7 @@ end $$;
 
 create or replace function yedek_durum() returns jsonb
 language sql stable security definer set search_path = public as $$
-  select case when yonetici_mi() then
+  select case when yetkili_mi() then
     jsonb_build_object('son_yerel_yedek', (select deger from ayar where anahtar = 'son_yerel_yedek'))
   end
 $$;
@@ -75,8 +66,7 @@ language plpgsql security definer set search_path = public as $$
 declare
   t text; liste text[] := _yedek_tablolari(); i int; n int; sayilar jsonb := '{}'; v_seq text;
 begin
-  if not yonetici_mi() then raise exception 'Geri yüklemeye yetkiniz yok'; end if;
-  perform set_config('midyatziv.gunluk_kapali', '1', true);  -- satırlar işlem günlüğüne tek tek yazılmaz
+  if not yetkili_mi() then raise exception 'Geri yüklemeye yetkiniz yok'; end if;
   if p->>'bicim' is distinct from 'midyatziv-yedek' or jsonb_typeof(p->'tablolar') is distinct from 'object' then
     raise exception 'Bu bir Midyatziv Panel yedeği değil';
   end if;
@@ -103,16 +93,9 @@ begin
                                where table_schema = 'public' and table_name = t and column_name = 'id')
                   then pg_get_serial_sequence(t, 'id') end;
     if v_seq is not null then
-      -- numara geriye alınmaz: yedekten sonra açılıp silinen kayıtların numarası (işlem günlüğünde geçer) tekrar kullanılmaz
-      execute format('select setval(%L, greatest((select last_value from %s), coalesce((select max(id) from %I), 0)), true)',
-                     v_seq, v_seq, t);
+      execute format('select setval(%L, coalesce((select max(id) from %I), 0) + 1, false)', v_seq, t);
     end if;
   end loop;
-  if to_regclass('public.islem_gunlugu') is not null then
-    execute 'insert into islem_gunlugu (kullanici, eposta, tablo, islem, ozet) values ($1, $2, $3, $4, $5)'
-      using auth.uid(), (select email from auth.users where id = auth.uid()), 'yedek', 'geri_yukle',
-            'Yedek geri yüklendi (' || coalesce(p->>'tarih', '?') || ')';
-  end if;
   return jsonb_build_object('sayilar', sayilar);
 end $$;
 
@@ -120,7 +103,7 @@ end $$;
 -- Logo'dan okuduğu toplamlarla karşılaştırır.
 create or replace function logo_kontrol() returns jsonb
 language sql stable set search_path = public as $$
-  select case when yonetici_mi() then jsonb_build_object(
+  select jsonb_build_object(
     'urun', (select count(*) from urun where logo_ref is not null),
     'cari', (select count(*) from cari where logo_ref is not null),
     'kasa', (select count(*) from kasa where logo_ref is not null),
@@ -129,7 +112,7 @@ language sql stable set search_path = public as $$
     'stok_miktar', (select coalesce(sum(miktar), 0) from stok_hareket where tur = 'acilis'),
     'barkod', (select count(distinct b.barkod) from urun_birim b join urun u on u.id = b.urun_id
                 where u.logo_ref is not null and coalesce(b.barkod, '') <> ''),
-    'fiyat', (select count(*) from fiyat f join urun u on u.id = f.urun_id where u.logo_ref is not null)) end
+    'fiyat', (select count(*) from fiyat f join urun u on u.id = f.urun_id where u.logo_ref is not null))
 $$;
 
 do $$
