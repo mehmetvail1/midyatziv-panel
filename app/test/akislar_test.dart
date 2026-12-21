@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ticari_mobil/core/demo_veri.dart';
+
 import 'yardimci.dart';
 
 /// Kullanıcının yaptığı işlemleri ekranlar üzerinden baştan sona dener (demo veritabanıyla).
@@ -253,6 +255,49 @@ void main() {
     final kasalar2 = (await oku(t, '/api/kasa'))['kayitlar'] as List;
     expect(kasalar2.fold<double>(0, (a, k) => a + sayi(k['bakiye'])), closeTo(kasaOnce + 60, 0.001));
     expect(await stok(t, id), stokOnce - 5);
+  });
+
+  testWidgets('Kasa yokken perakende fatura veresiye kaydedilir, faturadan kasa eklenir', (t) async {
+    await uygulamayiAc(t);
+    final geriKoy = DemoVeri.testKasalariBosalt();
+    addTearDown(geriKoy);
+    final id = await urunKaydet(t, 'TST-K');
+    await dokun(t, find.text('Yeni işlem'));
+    await dokun(t, find.text('Perakende satış faturası'));
+    // Kasa olmadığı için peşin kapalı başlar; tutar cari hesaba yazılır.
+    expect(find.text('Veresiye: tutar cari hesabın bakiyesine yazılır, ödeme sonra alınır'), findsOneWidget);
+    await dokun(t, find.text('Cari hesap'));
+    await dokun(t, find.byType(ListTile).first);
+    await dokun(t, find.text('Ürün ekle'));
+    await ara(t, 'Kod, ad veya barkod ara', 'TST-K');
+    await dokun(t, find.text('Test TST-K'));
+    await dokun(t, find.text('Tamam'));
+    // Peşin açılınca kasa olmadığı söylenir ve faturadan kasa eklenir.
+    await dokun(t, find.text('Peşin tahsil edildi (kasaya)'));
+    expect(find.text('Henüz kasa tanımlı değil, bu yüzden kasa seçilemiyor.'), findsOneWidget);
+    await dokun(t, find.text('Kasa ekle'));
+    await t.enterText(find.widgetWithText(TextField, 'Kasa kodu (ör. 100.01)'), '100.01');
+    await t.enterText(find.widgetWithText(TextField, 'Kasa adı'), 'Dükkan kasası');
+    await dokun(t, find.text('Ekle'));
+    expect(find.text('100.01  Dükkan kasası'), findsOneWidget);
+    // Veresiye de kaydedilebilir.
+    await dokun(t, find.text('Peşin tahsil edildi (kasaya)'));
+    await dokun(t, find.text('Kaydet'));
+    expect(find.text('Fatura kaydedildi.'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    expect(id, isPositive);
+  });
+
+  testWidgets('Kasa varken faturadan yeni kasa eklenip seçilir', (t) async {
+    await uygulamayiAc(t);
+    await dokun(t, find.text('Yeni işlem'));
+    await dokun(t, find.text('Perakende satış faturası'));
+    await dokun(t, find.byTooltip('Yeni kasa'));
+    await t.enterText(find.widgetWithText(TextField, 'Kasa kodu (ör. 100.01)'), '100.09');
+    await t.enterText(find.widgetWithText(TextField, 'Kasa adı'), 'Şube kasası');
+    await dokun(t, find.text('Ekle'));
+    expect(find.text('100.09  Şube kasası'), findsOneWidget); // yeni kasa seçilir
+    expect((await oku(t, '/api/kasa'))['kayitlar'].any((k) => k['kod'] == '100.09'), isTrue);
   });
 
   testWidgets('Fatura iptal edilince listede İPTAL görünür ve stok geri gelir', (t) async {
