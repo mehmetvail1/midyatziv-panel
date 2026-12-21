@@ -1,3 +1,12 @@
+## Midyatziv Panel 0.6.9 — Geri yükleme düzeltmesi, Yedekleme menüsü
+
+`supabase/05_yedek.sql` güncellendi (yalnızca fonksiyon; veri değişmez), canlıda yeniden çalıştırılır.
+
+- "Yedekten geri yükle" canlı sitede "DELETE requires a WHERE clause" hatasıyla duruyordu (Supabase'in WHERE'siz
+  silmeyi engelleyen koruması). Düzeltildi; hata sırasında veriler değişmemişti.
+- Ana sayfaya **Yedekleme** kutusu eklendi; yedek ekranına hatırlatmayı beklemeden her zaman girilir.
+- Veritabanı testlerine WHERE'siz DELETE/UPDATE denetimi eklendi.
+
 ## Midyatziv Panel 0.6.8 — Bilgisayara şifreli yedek ve Logo kontrol raporu
 
 Veritabanına `supabase/05_yedek.sql` eklendi (yeni fonksiyonlar ve küçük bir `ayar` tablosu; veri silmez).

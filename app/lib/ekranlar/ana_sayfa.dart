@@ -35,6 +35,7 @@ class _AnaSayfaState extends State<AnaSayfa> {
     _Modul('Alış Faturaları', Icons.local_shipping, Colors.orange, () => const FaturaListeEkrani(tur: 'alis')),
     _Modul('Kasa', Icons.account_balance_wallet, Colors.brown, () => const KasaListeEkrani()),
     _Modul('Raporlar', Icons.bar_chart, Colors.purple, () => const RaporEkrani()),
+    _Modul('Yedekleme', Icons.save_alt, Colors.blueGrey, () => const YedekEkrani()),
   ];
 
   Future<void> _ac(Widget ekran) async {

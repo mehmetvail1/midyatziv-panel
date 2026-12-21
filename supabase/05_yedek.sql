@@ -80,7 +80,8 @@ begin
   end loop;
 
   for i in reverse array_length(liste, 1) .. 1 loop
-    execute format('delete from %I', liste[i]);
+    -- Supabase'deki pg_safeupdate WHERE'siz DELETE'e izin vermez; bütün satırlar bilerek silinir.
+    execute format('delete from %I where true', liste[i]);
   end loop;
 
   foreach t in array liste loop
