@@ -27,7 +27,7 @@ Future<dynamic> _otomatikKodla(String kod, bool oneri, Future<dynamic> Function(
     try {
       return await kaydet(k);
     } catch (e) {
-      if (!oneri || i >= 9 || !'$e'.contains('kodu zaten kullanılıyor')) rethrow;
+      if (!oneri || i >= 9 || !'$e'.contains('kodu zaten')) rethrow;
     }
   }
 }
@@ -622,30 +622,60 @@ class _CariFormuState extends State<CariFormu> {
   }
 }
 
-/// Kasa kartı ekleme (kod + ad) — basit iletişim kutusu.
-Future<bool> yeniKasaEkle(BuildContext context) async {
-  final kod = TextEditingController(), ad = TextEditingController();
+/// Kasa kartı ekleme: kasa adı yazılır, kod boş bırakılırsa addan önerilir (aynı kod varsa -2, -3 eklenir).
+/// Eklenen kasanın numarasını döndürür; vazgeçilirse veya eklenemezse null.
+Future<int?> yeniKasaEkle(BuildContext context) async {
+  final ad = TextEditingController(), kod = TextEditingController();
+  String? hata;
   final ok = await showDialog<bool>(
     context: context,
-    builder: (c) => AlertDialog(
-      title: const Text('Yeni kasa'),
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: kod, decoration: const InputDecoration(labelText: 'Kasa kodu (ör. 100.01)')),
-        TextField(controller: ad, decoration: const InputDecoration(labelText: 'Kasa adı')),
-      ]),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Ekle')),
-      ],
+    builder: (c) => StatefulBuilder(
+      builder: (c, ss) => AlertDialog(
+        title: const Text('Yeni kasa'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(
+            controller: ad,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(labelText: 'Kasa adı *', hintText: 'ör. Dükkan kasası', errorText: hata),
+          ),
+          TextField(
+            controller: kod,
+            textCapitalization: TextCapitalization.characters,
+            decoration: const InputDecoration(labelText: 'Kasa kodu (boş bırakılabilir)'),
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
+          FilledButton(
+            onPressed: () {
+              if (ad.text.trim().isEmpty && kod.text.trim().isEmpty) {
+                ss(() => hata = 'Kasa adını yazın');
+                return;
+              }
+              Navigator.pop(c, true);
+            },
+            child: const Text('Ekle'),
+          ),
+        ],
+      ),
     ),
   );
-  if (ok != true || kod.text.trim().isEmpty) return false;
+  if (ok != true) return null;
+  final adMetin = ad.text.trim().isEmpty ? kod.text.trim() : ad.text.trim();
+  final elleKod = kod.text.trim();
+  final oneri = elleKod.isEmpty;
   try {
-    await Api.rpc('kasa_ekle', {'p_kod': kod.text.trim(), 'p_ad': ad.text.trim().isEmpty ? kod.text.trim() : ad.text.trim()});
-    return true;
+    final id = await _otomatikKodla(oneri ? (kodOner(adMetin).isEmpty ? 'KASA' : kodOner(adMetin)) : elleKod, oneri,
+        (k) => Api.rpc('kasa_ekle', {'p_kod': k, 'p_ad': adMetin}));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('$adMetin eklendi.')));
+    }
+    return id is num ? id.toInt() : -1;
   } catch (e) {
     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Eklenemedi: $e')));
-    return false;
+    return null;
   }
 }
-

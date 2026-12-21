@@ -30,7 +30,7 @@ class _KasaListeEkraniState extends State<KasaListeEkrani> {
             tooltip: 'Yeni kasa tanımla',
             icon: const Icon(Icons.add_card),
             onPressed: () async {
-              if (await yeniKasaEkle(context)) setState(() => _surum++);
+              if (await yeniKasaEkle(context) != null) setState(() => _surum++);
             },
           ),
         ],

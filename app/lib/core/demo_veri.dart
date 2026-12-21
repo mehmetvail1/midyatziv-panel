@@ -225,8 +225,9 @@ class DemoVeri {
         return null;
       case 'kasa_ekle':
         if (_kasa.any((k) => k['kod'] == p['p_kod'])) throw Exception('Bu kasa kodu zaten var');
-        _kasa.add({'id': _yeniId(), 'kod': p['p_kod'], 'ad': p['p_ad']});
-        return null;
+        final kid = _yeniId();
+        _kasa.add({'id': kid, 'kod': p['p_kod'], 'ad': p['p_ad']});
+        return kid;
       case 'logo_aktar':
         throw Exception('Demo modunda Logo aktarımı yapılmaz. Önce bulut bağlantısını kurun.');
       case 'benim_rolum':
