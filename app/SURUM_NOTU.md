@@ -1,3 +1,18 @@
+## Midyatziv Panel 0.6.8 — Bilgisayara şifreli yedek ve Logo kontrol raporu
+
+Veritabanına `supabase/05_yedek.sql` eklendi (yeni fonksiyonlar ve küçük bir `ayar` tablosu; veri silmez).
+
+- **Ayarlar > Bilgisayara yedek > Yedeği bilgisayara indir:** site şifresi yeniden sorulur, sonra dosya için
+  seçilen şifreyle bütün veriler tek bir `.mzy` dosyası olarak indirilir. Dosya AES-256 ile şifrelidir; şifre
+  olmadan açılmaz, içinde hiçbir ürün, cari ya da tutar açık yazılmaz.
+- **Yedekten geri yükle:** dosya ve şifresi seçilir, yedeğin tarihi ve kayıt sayıları gösterilir; onay ve site
+  şifresiyle bütün veriler yedekteki haline döner. İşlem tek parça çalışır: bir hata olursa hiçbir şey değişmez.
+- Son yerel yedek 7 günü geçince (ya da hiç alınmadıysa) ana sayfada hatırlatma görünür. Gece 03:00'teki
+  otomatik yedek ayrıca devam eder.
+- **Logo kontrol raporu:** LogoAktarim artık Logo'daki toplamları (ürün, cari, kasa sayısı, cari ve kasa
+  bakiyeleri, stok toplamı, barkod ve fiyat sayısı) dosyaya yazar. Site aktarımdan sonra bunları kendi
+  toplamlarıyla yan yana gösterir; "Aktarmadan karşılaştır" ile istenildiği zaman da bakılabilir.
+
 ## Midyatziv Panel 0.6.7 — Ayarlar hemen uygulanır
 
 Veritabanında değişiklik yok.

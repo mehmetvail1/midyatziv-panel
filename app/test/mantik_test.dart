@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ticari_mobil/core/bicim.dart' show sayiOf;
 import 'package:ticari_mobil/core/birim.dart';
 import 'package:ticari_mobil/core/demo_veri.dart';
 import 'package:ticari_mobil/core/logo_aktarim.dart';
+import 'package:ticari_mobil/core/logo_kontrol.dart';
 import 'package:ticari_mobil/ekranlar/fatura_formu.dart' show satirHesap;
 import 'package:ticari_mobil/ekranlar/secici.dart' show sayiCoz, sayiYaz;
 
@@ -222,6 +224,29 @@ void main() {
       expect(miktarDokumu(5, birimler, 'ADET'), '');
       expect(miktarDokumu(-130, birimler, 'ADET'), '-1 KOLİ 10 ADET');
       expect(miktarDokumu(250, [{'birim': 'ADET', 'carpan': 1}], 'ADET'), '');
+    });
+  });
+
+  group('Logo kontrol raporu', () {
+    final ornek = aktarimDosyasiCoz(File('../logo_aktarim/test/ornek_cikti.json').readAsBytesSync());
+    test('örnek dosyada Logo toplamları var ve satırlarla tutarlı', () {
+      final logo = logoToplamlari(ornek);
+      final satirlardan = logoToplamlari(Map.of(ornek)..remove('kontrol'));
+      expect(logo.keys.toSet(), satirlardan.keys.toSet());
+      for (final k in logo.keys) {
+        expect(sayiOf(satirlardan[k]), sayiOf(logo[k]), reason: k);
+      }
+    });
+    test('aynıysa hepsi tamam, farkı yakalar', () {
+      final logo = logoToplamlari(ornek);
+      expect(logoKontrolKarsilastir(logo, logo).every((x) => x.tamam), isTrue);
+      expect(logoKontrolKarsilastir(logo, logo).length, 8);
+      final site = Map.of(logo)
+        ..['cari_bakiye'] = sayiOf(logo['cari_bakiye']) + 0.004
+        ..['stok_miktar'] = sayiOf(logo['stok_miktar']) - 1;
+      final r = logoKontrolKarsilastir(logo, site);
+      expect(r.firstWhere((x) => x.ad.startsWith('Cari bakiye')).tamam, isTrue, reason: 'kuruş altı yuvarlama');
+      expect(r.where((x) => !x.tamam).map((x) => x.ad), ['Eldeki stok toplamı (ana birim)']);
     });
   });
 }

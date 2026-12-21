@@ -112,6 +112,24 @@ class Bulut {
     if (_hazir) await Supabase.instance.client.auth.signOut();
   }
 
+  /// Önemli işlemlerden önce (yedek indirme, geri yükleme) şifreyi yeniden sorar.
+  static Future<void> sifreDogrula(String sifre) async {
+    if (Ayarlar.demo) {
+      if (sifre.isEmpty) throw ApiHatasi('Şifrenizi girin.');
+      return;
+    }
+    final e = istemci.auth.currentUser?.email;
+    if (e == null) throw ApiHatasi('Oturum sona erdi, tekrar giriş yapın.');
+    try {
+      await istemci.auth.signInWithPassword(email: e, password: sifre);
+    } on AuthException catch (h) {
+      if (h.message.toLowerCase().contains('invalid')) throw ApiHatasi('Site şifresi yanlış.');
+      throw ApiHatasi('Şifre denetlenemedi: ${h.message}');
+    } catch (h) {
+      throw ApiHatasi('Sunucuya ulaşılamadı: $h');
+    }
+  }
+
   static Future<void> sifreDegistir(String yeni) async {
     await istemci.auth.updateUser(UserAttributes(password: yeni));
   }
@@ -159,6 +177,10 @@ class Api {
     }
     if (m.contains('row-level security')) {
       return 'Bu kullanıcının kayıt yapma yetkisi yok.';
+    }
+    if (RegExp(r'(yedek_|logo_kontrol)').hasMatch(m) &&
+        (m.contains('Could not find') || m.contains('does not exist') || m.contains('schema cache'))) {
+      return 'Bu özellik için veritabanı güncellemesi (05_yedek.sql) henüz yapılmamış.';
     }
     if (m.contains('statement timeout')) {
       return 'İşlem çok uzun sürdü ve sunucu tarafından durduruldu. Tekrar deneyin.';

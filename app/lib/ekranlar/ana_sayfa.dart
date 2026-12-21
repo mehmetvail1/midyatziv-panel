@@ -9,6 +9,7 @@ import 'fatura_ekranlari.dart';
 import 'islem_menusu.dart';
 import 'kasa_rapor_ekranlari.dart';
 import 'stok_ekranlari.dart';
+import 'yedek_ekrani.dart';
 
 class _Modul {
   final String ad;
@@ -80,6 +81,7 @@ class _AnaSayfaState extends State<AnaSayfa> {
                 subtitle: Text('Örnek verilerle çalışıyor; yaptığınız kayıtlar saklanmaz.'),
               ),
             ),
+          if (!demo) _YedekHatirlatma(key: ValueKey('y$_surum'), ac: _ac),
           _BugunOzet(key: ValueKey(_surum), ac: _ac),
           const SizedBox(height: 8),
           GridView.count(
@@ -177,6 +179,35 @@ class _BugunOzet extends StatelessWidget {
                 ),
               ],
             ]),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Son yerel yedek 7 günden eskiyse (ya da hiç alınmadıysa) hatırlatır.
+class _YedekHatirlatma extends StatelessWidget {
+  final Future<void> Function(Widget) ac;
+  const _YedekHatirlatma({super.key, required this.ac});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<DateTime?>(
+      future: sonYerelYedek(),
+      builder: (c, s) {
+        // Veritabanı güncellemesi yapılmamışsa ya da bağlantı yoksa sessiz kalır.
+        if (s.connectionState != ConnectionState.done || s.hasError) return const SizedBox.shrink();
+        final t = s.data;
+        if (t != null && DateTime.now().difference(t).inDays < 7) return const SizedBox.shrink();
+        return Card(
+          color: Colors.orange.shade50,
+          child: ListTile(
+            leading: Icon(Icons.save_alt, color: Colors.orange.shade800),
+            title: Text(t == null ? 'Henüz bilgisayara yedek almadınız' : 'Son yerel yedek ${kacGunOnce(t)}'),
+            subtitle: const Text('Şifreli yedeği bilgisayarınıza indirmek için dokunun.'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => ac(const YedekEkrani()),
           ),
         );
       },

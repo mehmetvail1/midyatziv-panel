@@ -1,7 +1,7 @@
 name: ticari_mobil
 description: Toptan ve perakende ticaret için stok, cari, fatura ve kasa uygulaması.
 publish_to: 'none'
-version: 0.6.7+14
+version: 0.6.8+15
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -16,6 +16,7 @@ dependencies:
   file_picker: ^10.0.0
   shared_preferences: ^2.2.0
   intl: any
+  cryptography: ^2.9.0
 
 dev_dependencies:
   flutter_test:

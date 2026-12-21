@@ -126,14 +126,64 @@ select test_esit('örnek: tedarikçi açılış bakiyesi', -7300.25, _cari_bakiy
 select test_esit('örnek: kasa açılışı', 1500.50, (select sum(giris - cikis) from kasa_hareket where tur = 'acilis'));
 select test_esit('örnek: KDV dahil fiyat korunur', 1, (select count(*) from fiyat f join urun u on u.id = f.urun_id where u.kod = 'CAY-1' and f.kdv_dahil));
 
+-- Logo kontrol raporu: örnek dosyadaki Logo toplamları sitedekilerle aynı olmalı
+select logo_kontrol() as site \gset site_
+create temp table kontrol_k as select key, value from jsonb_each(:'ornek'::jsonb->'kontrol');
+select test_esit('kontrol: örnek dosyada Logo toplamları var', 8, (select count(*) from kontrol_k));
+select test_esit('kontrol: ' || key, value::text::numeric, (logo_kontrol()->>key)::numeric) from kontrol_k;
+
+-- Bilgisayara yedek: al -> verileri boz -> geri yükle -> her şey aynı
+create temp table once as
+  select 'urun' t, count(*) n from urun union all select 'cari', count(*) from cari
+  union all select 'fatura', count(*) from fatura union all select 'stok_hareket', count(*) from stok_hareket
+  union all select 'kasa_hareket', count(*) from kasa_hareket union all select 'cari_hareket', count(*) from cari_hareket
+  union all select 'fiyat', count(*) from fiyat union all select 'urun_birim', count(*) from urun_birim;
+create temp table once_bakiye as select id, _cari_bakiye(id) b from cari;
+create temp table once_stok as select id, _stok(id) s from urun;
+create temp table yedek as select yedek_al() j;
+select test_esit('yedek: ürün sayısı yedekte', (select n from once where t = 'urun'), (select (j->'sayilar'->>'urun')::int from yedek));
+select test_esit('yedek: biçim', 1, (select (j->>'bicim' = 'midyatziv-yedek')::int from yedek));
+select yedek_indirildi() \g /dev/null
+select test_esit('yedek: son yerel yedek kaydedildi', 1, ((yedek_durum()->>'son_yerel_yedek') is not null)::int);
+select cari_kaydet('{"kod":"YENI","ad":"Yedekten sonra açılan"}') \g /dev/null
+delete from fiyat;
+update urun set ad = 'BOZULDU';
+select max(id) as iptal_edilen from fatura where not iptal \gset
+select fatura_iptal(:iptal_edilen) \g /dev/null
+select test_esit('yedekten sonra fatura iptal edildi', 1, (select iptal::int from fatura where id = :iptal_edilen));
+select yedek_geri_yukle((select j from yedek)) \g /dev/null
+select test_esit('geri yükleme: ' || t, n, case t when 'urun' then (select count(*) from urun) when 'cari' then (select count(*) from cari)
+  when 'fatura' then (select count(*) from fatura) when 'stok_hareket' then (select count(*) from stok_hareket)
+  when 'kasa_hareket' then (select count(*) from kasa_hareket) when 'cari_hareket' then (select count(*) from cari_hareket)
+  when 'fiyat' then (select count(*) from fiyat) else (select count(*) from urun_birim) end) from once;
+select test_esit('geri yükleme: sonradan açılan cari gitti', 0, (select count(*) from cari where kod = 'YENI'));
+select test_esit('geri yükleme: ürün adları eski haline döndü', 0, (select count(*) from urun where ad = 'BOZULDU'));
+select test_esit('geri yükleme: iptal edilen fatura geri geldi', 0, (select iptal::int from fatura where id = :iptal_edilen));
+select test_esit('geri yükleme: cari bakiyeleri aynı', 0, (select count(*) from once_bakiye o where _cari_bakiye(o.id) <> o.b));
+select test_esit('geri yükleme: stoklar aynı', 0, (select count(*) from once_stok o where _stok(o.id) <> o.s));
+select test_esit('geri yükleme: yedek tekrar alınınca aynı', 1, (select ((yedek_al()->'tablolar') = (j->'tablolar'))::int from yedek));
+select cari_kaydet('{"kod":"SONRA","ad":"Geri yüklemeden sonra yeni kayıt"}') as sonra \gset
+select test_esit('geri yükleme: yeni kayıt numarası çakışmaz', 1, (:sonra > (select max(id) from cari where kod <> 'SONRA'))::int);
+select test_hata('geri yükleme: yedek olmayan dosya reddedilir', $q$select yedek_geri_yukle('{"a":1}')$q$, 'yedeği değil');
+select test_hata('geri yükleme: eksik tablo reddedilir',
+  $q$select yedek_geri_yukle('{"bicim":"midyatziv-yedek","surum":1,"tablolar":{"urun":[]}}')$q$, 'eksik');
+select test_esit('geri yükleme: reddedilen dosya hiçbir şeyi silmez', 1, ((select count(*) from urun) > 0)::int);
+select test_hata('geri yükleme: hatalı satır olursa hiçbir şey değişmez',
+  $q$select yedek_geri_yukle(jsonb_set((select j from yedek), '{tablolar,fatura_satir}', '[{"id":1}]'))$q$, 'null value');
+select test_esit('geri yükleme: hatadan sonra veriler yerinde', (select n from once where t = 'fatura'), (select count(*) from fatura));
+
 -- Güvenlik: yetkisiz kullanıcı ve anonim erişim
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false) \g /dev/null
 select test_esit('yabancı yetkili değil', 0, yetkili_mi()::int);
 select test_esit('yabancı cari göremez', 0, (select count(*) from cari));
+select test_hata('yabancı yedek alamaz', 'select yedek_al()', 'yetkiniz yok');
+select test_hata('yabancı geri yükleyemez', $q$select yedek_geri_yukle('{"bicim":"midyatziv-yedek"}')$q$, 'yetkiniz yok');
+select test_esit('yabancı yedek durumunu göremez', 1, (yedek_durum() is null)::int);
 select test_hata('yabancı kayıt yapamaz', $q$select cari_kaydet('{"kod":"HACK","ad":"x"}')$q$, 'row-level security');
 reset role;
 set role anon;
 select test_hata('anonim okuyamaz', 'select count(*) from cari', 'permission denied');
+select test_hata('anonim yedek alamaz', 'select yedek_al()', 'permission denied');
 reset role;
 drop function public.test_esit, public.test_hata;
 \echo 'TÜM VERİTABANI TESTLERİ GEÇTİ'

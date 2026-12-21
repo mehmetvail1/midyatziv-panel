@@ -20,6 +20,8 @@ DateTime? tarihOf(dynamic v) {
   return DateTime.tryParse(v.toString());
 }
 
+String saat(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
 String tarih(dynamic v) {
   final t = tarihOf(v);
   return t == null ? '' : _tarih.format(t);
