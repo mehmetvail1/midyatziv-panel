@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/bicim.dart';
+import '../core/yetki.dart';
 import 'secici.dart';
 
 const kasaIslemleri = <String, String>{
@@ -192,7 +193,7 @@ class _KasaFormuState extends State<KasaFormu> {
           icon: const Icon(Icons.save),
           label: const Text('Kaydet'),
         ),
-        if (widget.islem != null) ...[
+        if (widget.islem != null && Yetki.izin('kasa_sil')) ...[
           const SizedBox(height: 8),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: Colors.red),

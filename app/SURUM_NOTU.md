@@ -1,3 +1,17 @@
+## Midyatziv Panel 0.7.0 — Yönetici paneli
+
+Veritabanına `supabase/06_yonetim.sql` eklendi; `02_islemler.sql` ve `05_yedek.sql` güncellendi. Önce Supabase'de
+`admin@ticari.app` hesabı açılır, sonra üçü birlikte çalıştırılır (veri silmez).
+
+- **İki rol:** `admin@ticari.app` yöneticidir; önceden kullanılan hesap kullanıcı olur.
+- **Yönetim** (yalnızca yönetici görür): kullanıcının girişini kapatıp açma, şifresini belirleme, son giriş zamanı,
+  izinler (fiyat değiştirme, fatura iptal, fatura silme, kasa işlemi silme; başlangıçta hepsi açık) ve işlem günlüğü
+  (kim, ne zaman, hangi ürün, fiyat, cari, kasa kartı, fatura ya da kasa işlemini ekledi, değiştirdi, sildi).
+- İzinler veritabanında denetlenir: düğme gizlenmekle kalmaz, başka yoldan yapılan yazma da reddedilir.
+- Yedekleme, geri yükleme ve Logo aktarımı yalnızca yöneticidedir.
+- Geri yüklemeden önce şimdiki veriler aynı şifreyle ayrı bir dosyaya indirilir.
+- Ürün kaydında fiyatlar yalnızca değiştiyse yeniden yazılır.
+
 ## Midyatziv Panel 0.6.9 — Geri yükleme düzeltmesi, Yedekleme menüsü
 
 `supabase/05_yedek.sql` güncellendi (yalnızca fonksiyon; veri değişmez), canlıda yeniden çalıştırılır.
