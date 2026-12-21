@@ -1,0 +1,165 @@
+{
+ "ambarlar": [
+  {
+   "ad": "Merkez Depo",
+   "no": 0
+  },
+  {
+   "ad": "Mağaza",
+   "no": 1
+  }
+ ],
+ "cariler": [
+  {
+   "ad": "Örnek Market",
+   "adres1": "Çarşı",
+   "adres2": null,
+   "bakiye": 2500.0,
+   "eposta": null,
+   "ilce": "Merkez",
+   "kod": "120.001",
+   "ref": 10,
+   "sehir": "Ankara",
+   "tel1": "0000 000 00 00",
+   "tel2": "",
+   "tur": 1,
+   "vergi_dairesi": "Merkez",
+   "vergi_no": "1234567890"
+  },
+  {
+   "ad": "Örnek Toptancı A.Ş.",
+   "adres1": null,
+   "adres2": null,
+   "bakiye": -7300.25,
+   "eposta": null,
+   "ilce": null,
+   "kod": "320.001",
+   "ref": 11,
+   "sehir": "İstanbul",
+   "tel1": null,
+   "tel2": null,
+   "tur": 2,
+   "vergi_dairesi": null,
+   "vergi_no": null
+  }
+ ],
+ "donem": 1,
+ "firma": 1,
+ "kasalar": [
+  {
+   "ad": "Merkez Kasa",
+   "bakiye": 1500.5,
+   "kod": "100.01",
+   "ref": 1
+  }
+ ],
+ "kaynak": "Logo",
+ "stoklar": [
+  {
+   "ambar": 0,
+   "kod": "CAY-1",
+   "miktar": 36.0
+  },
+  {
+   "ambar": 1,
+   "kod": "SU-05",
+   "miktar": 480.0
+  }
+ ],
+ "tarih": "2026-12-21",
+ "urunler": [
+  {
+   "ad": "Çay 1 kg",
+   "ana_birim": "ADET",
+   "barkodlar": [
+    {
+     "barkod": "8690000000011",
+     "birim": "ADET"
+    },
+    {
+     "barkod": "8690000000028",
+     "birim": "KOLI"
+    }
+   ],
+   "birimler": [
+    {
+     "birim": "PAKET",
+     "carpan": 12.0,
+     "ic_adet": 12.0,
+     "ic_birim": "ADET"
+    },
+    {
+     "birim": "KOLI",
+     "carpan": 120.0,
+     "ic_adet": 120.0,
+     "ic_birim": "ADET"
+    }
+   ],
+   "fiyatlar": [
+    {
+     "birim": "ADET",
+     "fiyat": 210.0,
+     "kdv_dahil": true,
+     "liste": "GENEL",
+     "tur": "satis"
+    },
+    {
+     "birim": "ADET",
+     "fiyat": 150.0,
+     "kdv_dahil": false,
+     "liste": "GENEL",
+     "tur": "alis"
+    }
+   ],
+   "grup": "GIDA",
+   "kdv": 10.0,
+   "kod": "CAY-1",
+   "ozel_kod": "",
+   "ref": 100,
+   "uretici_kodu": ""
+  },
+  {
+   "ad": "Su 0,5 L",
+   "ana_birim": "ADET",
+   "barkodlar": [
+    {
+     "barkod": "8690000000035",
+     "birim": "ADET"
+    },
+    {
+     "barkod": "8690000000035",
+     "birim": "PAKET"
+    }
+   ],
+   "birimler": [
+    {
+     "birim": "PAKET",
+     "carpan": 12.0,
+     "ic_adet": 12.0,
+     "ic_birim": "ADET"
+    },
+    {
+     "birim": "KOLI",
+     "carpan": 24.0,
+     "ic_adet": 24.0,
+     "ic_birim": "ADET"
+    }
+   ],
+   "fiyatlar": [
+    {
+     "birim": "KOLI",
+     "fiyat": 110.0,
+     "kdv_dahil": false,
+     "liste": "TOPTAN",
+     "tur": "satis"
+    }
+   ],
+   "grup": "İÇECEK",
+   "kdv": 20.0,
+   "kod": "SU-05",
+   "ozel_kod": "",
+   "ref": 101,
+   "uretici_kodu": ""
+  }
+ ]
+}

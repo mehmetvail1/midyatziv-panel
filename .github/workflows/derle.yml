@@ -1,0 +1,156 @@
+name: Derle
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Herkese açık (publishable) anahtar; veriler giriş + yetkili kullanıcı kuralı (RLS) ile korunur.
+env:
+  SUPABASE_URL: https://xtwfzudijiphebrmjgig.supabase.co
+  SUPABASE_ANON_KEY: sb_publishable_3gK38qg8rIor_b7-VIGB-Q_EvM6Vzmf
+
+jobs:
+  web:
+    name: Web sitesi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Paketler
+        working-directory: app
+        run: flutter pub get
+      - name: Kod kontrolü
+        working-directory: app
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Testler (ekranlar, akışlar, hesaplar)
+        working-directory: app
+        run: flutter test
+      - name: Web derle
+        working-directory: app
+        run: |
+          flutter build web --release --no-web-resources-cdn --dart-define=SUPABASE_URL=${{ env.SUPABASE_URL }} --dart-define=SUPABASE_ANON_KEY=${{ env.SUPABASE_ANON_KEY }}
+          sed -i 's#<base href="[^"]*">#<base href="./">#' build/web/index.html
+          rm -f build/web/flutter_service_worker.js build/web/flutter.js.map build/web/assets/AssetManifest.bin build/web/assets/NOTICES
+          rm -rf build/web/assets/shaders
+          find build/web -name '*.symbols' -delete
+          ls build/web
+      - uses: actions/upload-artifact@v6
+        with:
+          name: web
+          path: app/build/web
+
+  veritabani:
+    name: Veritabanı testleri
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v5
+      - name: SQL testleri
+        run: supabase/test/calistir.sh
+
+  aktarim:
+    name: Logo Aktarım programı (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Testler
+        run: python -m unittest discover -s logo_aktarim/test -v
+      - name: Derle
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyodbc pyinstaller
+          pyinstaller --onefile --console --name LogoAktarim logo_aktarim/logo_aktarim.py
+          New-Item -ItemType Directory -Force paket | Out-Null
+          Copy-Item dist/LogoAktarim.exe paket/
+          Copy-Item logo_aktarim/logo_aktarim.ini.ornek paket/
+          Copy-Item logo_aktarim/KURULUM.txt paket/
+          Compress-Archive -Path paket/* -DestinationPath LogoAktarim.zip
+      - uses: actions/upload-artifact@v6
+        if: github.event_name != 'pull_request'
+        with:
+          name: aktarim
+          path: LogoAktarim.zip
+
+  yayinla:
+    name: Sürüm yayınla
+    if: github.ref == 'refs/heads/main'
+    needs: [aktarim, web, veritabani]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Sürüm numarası
+        id: surum
+        run: |
+          echo "etiket=v$(grep '^version:' app/pubspec.yaml | sed -E 's/version: *([0-9.]+).*/\1/')" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v7
+        with:
+          name: aktarim
+          path: cikti
+      - uses: actions/download-artifact@v7
+        with:
+          name: web
+          path: web
+      - uses: softprops/action-gh-release@v3
+        continue-on-error: true
+        with:
+          tag_name: ${{ steps.surum.outputs.etiket }}
+          name: Midyatziv Panel ${{ steps.surum.outputs.etiket }}
+          target_commitish: ${{ github.sha }}
+          body_path: app/SURUM_NOTU.md
+          files: |
+            cikti/LogoAktarim.zip
+      - name: Siteyi "gh-pages" dalına koy (GitHub Pages)
+        run: |
+          URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          rm -rf site && cp -r web site && touch site/.nojekyll
+          cd site
+          git init -q -b gh-pages
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Midyatziv Panel ${{ steps.surum.outputs.etiket }} web sitesi"
+          git push -q -f "$URL" gh-pages
+      - name: Logo Aktarım programını "ciktilar" dalına koy
+        run: |
+          URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          ETIKET="${{ steps.surum.outputs.etiket }}"
+          for deneme in 1 2 3; do
+            rm -rf dal
+            git clone -q --depth 1 -b ciktilar "$URL" dal 2>/dev/null || { mkdir dal && git -C dal init -q -b ciktilar; }
+            mkdir -p "dal/$ETIKET"
+            cp cikti/LogoAktarim.zip "dal/$ETIKET/"
+            cd dal
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add -A
+            git commit -qm "$ETIKET çıktıları" || true
+            if git push -q "$URL" ciktilar; then exit 0; fi
+            cd ..
+            sleep 10
+          done
+          exit 1

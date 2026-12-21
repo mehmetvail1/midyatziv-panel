@@ -1,0 +1,24 @@
+MIDYATZIV PANEL - LOGO'DAN SITEYE TEK SEFERLIK AKTARIM
+======================================================
+
+LogoAktarim.exe, Logo GO3 Start veritabanini SADECE OKUR ve web sitesine
+yuklenecek bir dosya uretir. Logo'da hicbir kaydi degistirmez.
+
+1) LogoAktarim.zip'i Logo'nun kurulu oldugu bilgisayarda bir klasore acin
+   (orn. Masaustu\LogoAktarim).
+2) LogoAktarim.exe'ye cift tiklayin. Ilk acilista sorulari cevaplayin:
+     - SQL sunucusu      : genelde localhost veya .\SQLEXPRESS
+     - Veritabani adi    : Logo'nun veritabani (orn. GO3)
+     - Windows oturumu   : Logo'ya Windows kullanicinizla baglaniyorsaniz E
+     - Firma / donem     : Logo'daki firma ve donem numarasi (001 -> 1, 01 -> 1)
+   Cevaplar logo_aktarim.ini dosyasina kaydedilir (sifre kaydedilmez).
+3) Program ayni klasore "siteye_aktarim_....json" dosyasini yazar ve klasoru acar.
+4) Web sitesinde Ayarlar > Logo'dan veri aktar ekraninda bu dosyayi secip
+   "Buluta aktar" dugmesine basin.
+
+Aktarimi istediginiz kadar tekrarlayabilirsiniz: kartlar koduna gore
+guncellenir, acilis bakiyeleri ve acilis stoklari bastan yazilir; sitede
+girdiginiz faturalar ve kasa islemleri silinmez.
+
+Ayarlari degistirmek icin logo_aktarim.ini dosyasini silip programi tekrar
+calistirin.

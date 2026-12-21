@@ -1,0 +1,36 @@
+name: ticari_mobil
+description: Toptan ve perakende ticaret için stok, cari, fatura ve kasa uygulaması.
+publish_to: 'none'
+version: 0.6.5+12
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.2.0
+  supabase_flutter: ^2.8.0
+  file_picker: ^10.0.0
+  shared_preferences: ^2.2.0
+  intl: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Uygulama
+      fonts:
+        - asset: assets/fonts/Roboto-400.ttf
+        - asset: assets/fonts/Roboto-500.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-600.ttf
+          weight: 600
+        - asset: assets/fonts/Roboto-700.ttf
+          weight: 700

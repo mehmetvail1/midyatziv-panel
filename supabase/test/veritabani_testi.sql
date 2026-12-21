@@ -1,0 +1,139 @@
+-- Ticari Mobil veritabanı testleri. Gerçek Supabase'de ÇALIŞTIRMAYIN: test verisi ekler.
+-- calistir.sh boş bir test veritabanında çalıştırır. Uygulamadaki test/mantik_test.dart
+-- aynı senaryoyu demo veritabanıyla dener; sonuçlar aynı olmalıdır.
+\set ON_ERROR_STOP 1
+\set QUIET 1
+
+create or replace function public.test_esit(ad text, beklenen numeric, gercek numeric) returns void
+language plpgsql as $$
+begin
+  if gercek is distinct from beklenen then
+    raise exception 'TEST BAŞARISIZ: % — beklenen %, gelen %', ad, beklenen, gercek;
+  end if;
+  raise notice 'tamam: %', ad;
+end $$;
+create or replace function public.test_hata(ad text, sorgu text, beklenen_metin text) returns void
+language plpgsql as $$
+begin
+  begin
+    execute sorgu;
+  exception when others then
+    if sqlerrm not ilike '%' || beklenen_metin || '%' then
+      raise exception 'TEST BAŞARISIZ: % — beklenmeyen hata: %', ad, sqlerrm;
+    end if;
+    raise notice 'tamam: % (%)', ad, sqlerrm;
+    return;
+  end;
+  raise exception 'TEST BAŞARISIZ: % — hata bekleniyordu', ad;
+end $$;
+grant execute on function public.test_esit, public.test_hata to authenticated, anon;
+
+-- Yetkili kullanıcı olarak çalış
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
+select test_esit('sürüm', 2, api_surum());
+select test_esit('yetkili_mi', 1, yetkili_mi()::int);
+
+select urun_kaydet('{"kod":"U1","ad":"Ürün 1","kdv":20,"ana_birim":"adet",
+ "birimler":[{"birim":"ADET","barkod":"111"},{"birim":"PAKET","carpan":12,"ic_birim":"ADET","ic_adet":12,"barkod":"222"},
+             {"birim":"KOLI","carpan":120,"ic_birim":"PAKET","ic_adet":10,"barkod":"333"}],
+ "fiyatlar":[{"tur":"satis","liste":"GENEL","birim":"ADET","fiyat":10}]}'::jsonb) as urun \gset
+select cari_kaydet('{"kod":"C1","ad":"Müşteri 1","tur":1}') as musteri \gset
+select cari_kaydet('{"kod":"T1","ad":"Tedarikçi 1","tur":2}') as tedarikci \gset
+select kasa_ekle('K1', 'Merkez kasa') as kasa \gset
+
+-- Alış 5 KOLI × 600
+select fatura_kaydet(jsonb_build_object('tur',1,'tarih',current_date,'cari_id',:tedarikci,'satirlar',
+  jsonb_build_array(jsonb_build_object('urun_id',:urun,'birim','KOLI','miktar',5,'fiyat',600)))) as alis \gset
+select test_esit('alış sonrası stok (ADET)', 600, _stok(:urun));
+select test_esit('tedarikçi bakiyesi', -3600, _cari_bakiye(:tedarikci));
+
+-- Peşin satış: 2 PAKET × 120 %10 indirim + 3 ADET × 10
+select fatura_kaydet(jsonb_build_object('tur',8,'tarih',current_date,'cari_id',:musteri,'nakit_kasa_id',:kasa,'satirlar',
+  jsonb_build_array(jsonb_build_object('urun_id',:urun,'birim','PAKET','miktar',2,'fiyat',120,'indirim_orani',10),
+                    jsonb_build_object('urun_id',:urun,'birim','ADET','miktar',3,'fiyat',10)))) as satis \gset
+select test_esit('satış net', 295.20, (select net from fatura where id = :satis));
+select test_esit('satış sonrası stok', 573, _stok(:urun));
+select test_esit('peşin satışta müşteri bakiyesi', 0, _cari_bakiye(:musteri));
+select test_esit('kasa', 295.20, (select sum(giris - cikis) from kasa_hareket where kasa_id = :kasa));
+
+-- KDV dahil perakende: 5 ADET × 12
+select fatura_kaydet(jsonb_build_object('tur',7,'tarih',current_date,'cari_id',:musteri,'kdv_dahil',true,'satirlar',
+  jsonb_build_array(jsonb_build_object('urun_id',:urun,'birim','ADET','miktar',5,'fiyat',12)))) as perakende \gset
+select test_esit('KDV dahil net', 60, (select net from fatura where id = :perakende));
+select test_esit('KDV dahil kdv', 10, (select kdv from fatura where id = :perakende));
+select fatura_sil(:perakende);
+select test_esit('silinen fatura stoğu geri verir', 573, _stok(:urun));
+
+-- Düzenleme: satış 1 KOLI
+select fatura_kaydet(jsonb_build_object('id',:satis,'tur',8,'tarih',current_date,'cari_id',:musteri,'nakit_kasa_id',:kasa,'satirlar',
+  jsonb_build_array(jsonb_build_object('urun_id',:urun,'birim','KOLI','miktar',1,'fiyat',1200)))) \g /dev/null
+select test_esit('düzenleme sonrası stok', 480, _stok(:urun));
+select test_esit('düzenleme sonrası kasa hareketi tek', 1, (select count(*) from kasa_hareket where fatura_id = :satis));
+
+-- İptal: listede kalır, toplama girmez
+select test_esit('iptal öncesi liste toplamı', 1, (api_fatura_liste('',0,'satis')->'toplam'->>'adet')::numeric);
+select fatura_iptal(:satis);
+select test_esit('iptal sonrası stok', 600, _stok(:urun));
+select test_esit('iptal sonrası kasa', 0, (select coalesce(sum(giris - cikis), 0) from kasa_hareket where kasa_id = :kasa));
+select test_esit('iptal listede görünür', 1, jsonb_array_length(jsonb_path_query_array(api_fatura_liste('',0,'satis'), '$.kayitlar[*] ? (@.iptal == true)')));
+select test_esit('iptal toplama girmez', 0, (api_fatura_liste('',0,'satis')->'toplam'->>'adet')::numeric);
+select test_hata('iptal fatura düzenlenemez', format('select fatura_kaydet(%L)', jsonb_build_object('id',:satis,'tur',8,'tarih',current_date,'cari_id',:musteri,'satirlar',jsonb_build_array(jsonb_build_object('urun_id',:urun,'miktar',1)))), 'iptal');
+
+-- Tahsilat: düzeltme tek hareket bırakır, silme geri alır
+select kasa_islem_kaydet(jsonb_build_object('tur','tahsilat','kasa_id',:kasa,'cari_id',:musteri,'tarih',current_date,'tutar',100)) as kh \gset
+select kasa_islem_kaydet(jsonb_build_object('id',:kh,'tur','tahsilat','kasa_id',:kasa,'cari_id',:musteri,'tarih',current_date,'tutar',150)) as kh2 \gset
+select test_esit('tahsilat düzeltme bakiyesi', -150, _cari_bakiye(:musteri));
+select test_esit('tahsilat tek cari hareketi', 1, (select count(*) from cari_hareket where cari_id = :musteri and tur = 'tahsilat'));
+select kasa_islem_sil(:kh2);
+select test_esit('tahsilat silinince bakiye', 0, _cari_bakiye(:musteri));
+
+-- Okuma fonksiyonları
+select test_esit('barkodla arama', 1, jsonb_array_length(api_stok_liste('333')->'kayitlar'));
+select test_esit('stok detay birim sayısı', 3, jsonb_array_length(api_stok_detay(:urun)->'birimler'));
+select test_esit('rapor özeti çalışır', 1, (api_rapor_ozet(current_date, current_date) ? 'kasa')::int);
+
+-- Hatalı girişler
+select test_hata('aynı ürün kodu', $q$select urun_kaydet('{"kod":"U1","ad":"tekrar"}')$q$, 'kod');
+select test_hata('aynı birim iki kez', $q$select urun_kaydet('{"kod":"U2","ad":"x","birimler":[{"birim":"KOLI","carpan":5},{"birim":"KOLI","carpan":6}]}')$q$, 'iki kez');
+select test_hata('başka üründeki barkod', $q$select urun_kaydet('{"kod":"U3","ad":"x","birimler":[{"birim":"PAKET","barkod":"111","carpan":3}]}')$q$, 'barkod');
+select test_hata('carisiz tahsilat', format('select kasa_islem_kaydet(%L)', jsonb_build_object('tur','tahsilat','kasa_id',:kasa,'tarih',current_date,'tutar',5)), 'cari');
+select test_hata('satırsız fatura', format('select fatura_kaydet(%L)', jsonb_build_object('tur',8,'tarih',current_date,'cari_id',:musteri,'satirlar','[]'::jsonb)), 'satır');
+
+-- Logo aktarımı parça parça: temizle yalnızca ilk parçada
+select logo_aktar('{"tarih":"2026-01-01","temizle":true,"kasalar":[{"kod":"L1","ad":"Logo kasa","bakiye":500}]}');
+select logo_aktar('{"tarih":"2026-01-01","temizle":false,"cariler":[{"kod":"LC1","ad":"Logo cari","bakiye":250}]}');
+select logo_aktar('{"tarih":"2026-01-01","temizle":false,"urunler":[{"kod":"LU1","ad":"Logo ürün","ana_birim":"ADET",
+  "birimler":[{"birim":"PAKET","carpan":6}],"barkodlar":[{"birim":"ADET","barkod":"999"},{"birim":"PAKET","barkod":"999"},{"birim":"PAKET","barkod":""}]}]}');
+select logo_aktar('{"tarih":"2026-01-01","temizle":false,"stoklar":[{"kod":"LU1","ambar":0,"miktar":42}]}');
+select test_esit('ikinci parça kasa açılışını silmez', 500, (select sum(giris - cikis) from kasa_hareket where tur = 'acilis'));
+select test_esit('cari açılışı', 250, _cari_bakiye((select id from cari where kod = 'LC1')));
+select test_esit('açılış stoğu', 42, _stok((select id from urun where kod = 'LU1')));
+select test_esit('aynı ürünün tekrar eden barkodu atlanır', 1, (select count(*) from urun_birim where barkod = '999'));
+select logo_aktar('{"tarih":"2026-01-01","temizle":true}');
+select test_esit('yeni aktarım eski açılışları temizler', 0, (select count(*) from kasa_hareket where tur = 'acilis'));
+
+-- Logo Aktarım programının ürettiği örnek dosya (logo_aktarim/test/ornek_cikti.json) tek parçada aktarılır
+select logo_aktar(:'ornek'::jsonb) \g /dev/null
+select test_esit('örnek: ürün sayısı', 2, (select count(*) from urun where kod in ('CAY-1', 'SU-05')));
+select test_esit('örnek: çay kolisi 120 adet', 120, (select carpan from urun_birim b join urun u on u.id = b.urun_id where u.kod = 'CAY-1' and b.birim = 'KOLI'));
+select test_esit('örnek: su kolisi 24 adet (ürüne özel)', 24, (select carpan from urun_birim b join urun u on u.id = b.urun_id where u.kod = 'SU-05' and b.birim = 'KOLI'));
+select test_esit('örnek: aynı barkod tek kez', 1, (select count(*) from urun_birim where barkod = '8690000000035'));
+select test_esit('örnek: çay stoğu', 36, _stok((select id from urun where kod = 'CAY-1')));
+select test_esit('örnek: su stoğu', 480, _stok((select id from urun where kod = 'SU-05')));
+select test_esit('örnek: müşteri açılış bakiyesi', 2500, _cari_bakiye((select id from cari where kod = '120.001')));
+select test_esit('örnek: tedarikçi açılış bakiyesi', -7300.25, _cari_bakiye((select id from cari where kod = '320.001')));
+select test_esit('örnek: kasa açılışı', 1500.50, (select sum(giris - cikis) from kasa_hareket where tur = 'acilis'));
+select test_esit('örnek: KDV dahil fiyat korunur', 1, (select count(*) from fiyat f join urun u on u.id = f.urun_id where u.kod = 'CAY-1' and f.kdv_dahil));
+
+-- Güvenlik: yetkisiz kullanıcı ve anonim erişim
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false) \g /dev/null
+select test_esit('yabancı yetkili değil', 0, yetkili_mi()::int);
+select test_esit('yabancı cari göremez', 0, (select count(*) from cari));
+select test_hata('yabancı kayıt yapamaz', $q$select cari_kaydet('{"kod":"HACK","ad":"x"}')$q$, 'row-level security');
+reset role;
+set role anon;
+select test_hata('anonim okuyamaz', 'select count(*) from cari', 'permission denied');
+reset role;
+drop function public.test_esit, public.test_hata;
+\echo 'TÜM VERİTABANI TESTLERİ GEÇTİ'

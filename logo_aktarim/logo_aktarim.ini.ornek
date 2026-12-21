@@ -1,0 +1,20 @@
+; Midyatziv Panel - Logo Aktarım ayarları (isteğe bağlı).
+; Bu dosya yoksa program ilk açılışta soruları sorar ve logo_aktarim.ini dosyasını kendisi oluşturur.
+
+[veritabani]
+; Windows'ta her zaman yüklü olan sürücü "SQL Server"dır.
+surucu = SQL Server
+; Logo GO3'ün SQL sunucusu. Örnekler: localhost   .\SQLEXPRESS   SUNUCU\LOGO   192.168.1.10
+sunucu = localhost
+; Logo GO3 veritabanının adı (SQL Server Management Studio'da görünen ad, örn. GO3, LOGO, GO3DB)
+veritabani = GO3
+; Windows oturumuyla bağlanmak için yes yazın; o zaman kullanici/sifre kullanılmaz
+windows_dogrulama = yes
+; SQL kullanıcısıyla bağlanılacaksa (şifre boş bırakılırsa program sorar ve kaydetmez)
+kullanici = sa
+sifre =
+
+[logo]
+; Logo'daki firma numarası (001 -> 1) ve çalışma dönemi numarası (01 -> 1)
+firma = 1
+donem = 1

@@ -1,0 +1,90 @@
+## Midyatziv Panel 0.6.5 — Koli / paket / adet
+
+Veritabanında değişiklik yok.
+
+- Ürün kartında **Koli ve paket ekle** düğmesi: PAKET ve KOLİ birimlerini sırasıyla ekler; her birimin
+  içinde kaç tane olduğu yazılır ("1 PAKET içinde 12 ADET", "1 KOLİ içinde 10 PAKET") ve kart
+  "1 KOLİ = 10 PAKET = 120 ADET" diye gösterir. Yalnızca koli ya da başka birim de eklenebilir.
+- Bir birimin içindeki birim artık listedeki herhangi bir birim olabilir (önce koli, sonra paket
+  eklenince de çalışır).
+- Logo'dan "içinde" bilgisi olmadan gelen ürünlerde bu bilgi çarpanlardan bulunur.
+- Faturada ürün eklerken "Hangi birimle giriyorsunuz?" sorulur (KOLİ / PAKET / ADET); girilen miktarın
+  adet karşılığı ve koli-paket dökümü gösterilir.
+- Stok kartında eldeki miktar koli / paket / adet olarak da gösterilir.
+
+## Midyatziv Panel 0.6.4 — Yeni ad
+
+- Sitenin adı "Ticari Mobil" yerine **Midyatziv Panel** oldu: tarayıcı sekmesi, giriş ekranı, üst başlık,
+  ana ekrana eklenince görünen ad ve LogoAktarim programı. Site adresi ve veriler değişmedi.
+
+## Ticari Mobil 0.6.3 — Logo Aktarım programı
+
+Veritabanında değişiklik yok.
+
+**Değişiklik**
+- Telefon uygulaması için yazılmış köprü servis kaldırıldı. Yerine yalnızca Logo'dan siteye aktarım dosyası
+  üreten **LogoAktarim.exe** geldi: çift tıklanır, ilk açılışta Logo'nun veritabanı bilgilerini sorar,
+  aynı klasöre `siteye_aktarim_….json` dosyasını yazar. Port, anahtar, panel veya tarayıcı gerekmez.
+  Logo'nun veritabanı yalnızca okunur.
+- Sitede Ayarlar > Logo'dan veri aktar ekranındaki açıklama yeni programa göre güncellendi.
+
+**Testler**
+- Logo Aktarım programı sahte Logo verisiyle test edilir; ürettiği örnek dosya sitenin dosya okuma testinde
+  ve veritabanı aktarım testinde de kullanılır.
+
+## Ticari Mobil 0.6.2 — Testler ve demo modu düzeltmeleri
+
+Veritabanında değişiklik yok; 0.6.1'in SQL dosyaları yeterli.
+
+**Düzeltmeler**
+- Demo modunda ürün, cari, fatura ve kasa kaydı yapılamıyordu ("Ürün kodu ve adı zorunlu" gibi hatalar); düzeltildi.
+- Demo modunda ürün detayı açılırken ekran hata veriyordu; düzeltildi.
+- Demo modunda iptal edilen faturalar da artık bulut sürümündeki gibi listede "İPTAL" olarak görünür.
+
+**Testler**
+- Ekran testleri: tüm ekranlar küçük telefon, telefon ve bilgisayar boyutunda açılıyor.
+- İşlem testleri: koli/paket/adet birimli ürün açma ve düzeltme, cari açma, koli birimiyle satış
+  (stok adede çevrilerek düşer), KDV dahil peşin perakende satış, fatura iptali, tahsilat düzeltme ve silme.
+- Hesap testleri: sayı girişi, satır toplamları, Logo aktarım dosyasının okunması ve parçalara bölünmesi.
+- Veritabanı testleri (supabase/test): fatura, stok, cari, kasa, iptal, Logo aktarımı ve güvenlik kuralları
+  boş bir test veritabanında denenir. Her derlemede otomatik çalışır; bir test başarısız olursa sürüm yayınlanmaz.
+
+## Ticari Mobil 0.6.1 — Web sitesi hata düzeltmeleri
+
+**Önce veritabanını güncelleyin** (Supabase → SQL Editor, sırayla): `supabase/02_islemler.sql`,
+`supabase/03_okuma.sql`, sonra kullanıcı adınızı yazarak `supabase/04_guvenlik.sql`.
+Ardından Authentication ayarlarında yeni kayıtları ("Allow new users to sign up") kapatın.
+
+**Değişiklik**
+- Ticari Mobil artık yalnızca web sitesidir: Android uygulaması (APK) derlemesi ve imza dosyası kaldırıldı.
+
+**Düzeltmeler**
+- Güvenlik: verilere yalnızca yetkili kullanıcı erişir. Önceden sitedeki genel anahtarla hesap açabilen
+  herkes tüm verileri görebilir ve değiştirebilirdi.
+- Logo'dan aktarım parça parça yapılır; büyük dosyalar Supabase'in 8 saniyelik sorgu sınırına takılmaz.
+  Aynı barkodun bir ürünün iki biriminde olması aktarımı durdurmaz. Başında BOM olan dosyalar da okunur.
+- Faturada kart fiyatı KDV dahil kayıtlıysa KDV hariç faturaya KDV'siz yazılır (önceden KDV iki kez
+  ekleniyordu); tersi de geçerli.
+- Ürün kartını kaydetmek, Logo'dan gelen KDV dahil fiyatları artık KDV hariçe çevirmiyor.
+- Ürün kartında yeni birim eklerken veya birim adını değiştirirken "içindeki birim" ekranda göründüğü gibi
+  kaydedilir ("Miktarı girin" hatası gibi görünüp kaydedilememe sorunu giderildi).
+- "1.250" gibi noktalı yazılan tutar ve miktarlar 1250 olarak okunur (önceden 1,25 oluyordu).
+- Aynı birimi iki kez yazınca "Bu ürün kodu zaten kullanılıyor" yerine doğru uyarı çıkar.
+- İptal edilen faturalar listede "İPTAL" olarak görünür, toplama girmez (önceden listeden kayboluyordu).
+- Bilgisayarda kullanım: fatura satırı düzenleme penceresinde "Satırı sil", kasa işleminde "Sil" düğmesi.
+- Tarih seçici, eski tarihli bir kaydı açarken hata vermez.
+
+## Ticari Mobil 0.6.0 — Kendi bulut veritabanı (Logo'dan bağımsız)
+
+**Yeni**
+- Supabase bulut veritabanı: telefondan ve bilgisayardan kullanıcı adı + şifre ile giriş
+- Ürün kartı: koli / paket / adet gibi birimler ("1 KOLİ içinde 10 PAKET", "1 PAKET içinde 12 ADET"), her birime ayrı barkod ve fiyat (satış, toptan, alış), asgari stok
+- Fatura: toptan/perakende satış, alış, hizmet, iadeler; satırda birim seçimi (koli, paket, adet), indirim, KDV dahil/hariç, peşin (kasa) seçeneği; düzenleme, iptal, silme
+- Stok, cari bakiye ve kasa her faturada otomatik güncellenir (tek işlemde)
+- Kasa: tahsilat, ödeme, masraf, gelir; yeni kasa tanımlama; işlemi düzenleme/silme
+- Cari kart açma ve düzenleme; ürün kartı açma ve düzenleme
+- Ana sayfada bugünün satış/kasa özeti ve asgari stok uyarısı
+- Logo'dan aktarım: köprü servisin panelinden "Siteye aktarım dosyası" indirip Ayarlar → Logo'dan veri aktar ile yükleme
+
+**Köprü servis**
+- Aktarım Paneli'nde "Siteye aktarım dosyası indir" düğmesi

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+bridge/taslaklar.db
+bridge/Aktarim/
+bridge/kopru.ini
