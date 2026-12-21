@@ -152,6 +152,83 @@ void main() {
     expect(await stok(t, id), once - 240);
   });
 
+  testWidgets('Alış faturası: listede olmayan tedarikçi ve ürün faturadan açılır, koli ile girilir', (t) async {
+    await uygulamayiAc(t);
+    await dokun(t, find.text('Yeni işlem'));
+    await dokun(t, find.text('Alış (satınalma) faturası'));
+    // Tedarikçi listede yok: aranan unvanla yeni cari açılır, kod addan önerilir.
+    await dokun(t, find.text('Cari hesap'));
+    await ara(t, 'Kod, unvan veya telefon ara', 'Yıldız Gıda Toptan');
+    await dokun(t, find.text('Yeni cari'));
+    expect(find.widgetWithText(TextField, 'YILDIZ-GIDA-TOPTAN'), findsOneWidget);
+    await dokun(t, find.text('Kaydet'));
+    expect(find.text('YILDIZ-GIDA-TOPTAN  Yıldız Gıda Toptan'), findsOneWidget);
+    final cl = await oku(t, '/api/cari', {'ara': 'YILDIZ-GIDA-TOPTAN'});
+    expect(((cl['kayitlar'] as List).single as Map)['tur'], anyOf(2, '2', null));
+
+    // Ürün listede yok: aranan adla yeni ürün açılır, koli ve paket tanımlanır.
+    await dokun(t, find.text('Ürün ekle'));
+    await ara(t, 'Kod, ad veya barkod ara', 'Susamlı Kraker');
+    await dokun(t, find.text('Yeni ürün'));
+    expect(find.widgetWithText(TextField, 'SUSAMLI-KRAKER'), findsOneWidget);
+    final b = find.ancestor(of: find.text('Koli ve paket ekle'), matching: find.bySubtype<ButtonStyleButton>());
+    await bul(t, b);
+    t.widget<ButtonStyleButton>(b).onPressed!();
+    await t.pump();
+    await bul(t, find.widgetWithText(TextField, 'Kaç tane').at(0));
+    await t.enterText(find.widgetWithText(TextField, 'Kaç tane').at(0), '12');
+    await t.pump();
+    await bul(t, find.widgetWithText(TextField, 'Kaç tane').at(1));
+    await t.enterText(find.widgetWithText(TextField, 'Kaç tane').at(1), '10');
+    await t.pump();
+    await dokun(t, find.text('Kaydet'));
+    // Satır en büyük birimle (KOLİ) açılır.
+    expect(find.text('Hangi birimle giriyorsunuz?'), findsOneWidget);
+    await t.enterText(find.widgetWithText(TextField, 'Miktar (KOLİ)'), '3');
+    await t.pump();
+    expect(find.text('3 KOLİ = 360 ADET'), findsOneWidget);
+    await t.enterText(find.widgetWithText(TextField, 'Birim fiyat'), '480');
+    await t.pump();
+    await dokun(t, find.text('Tamam'));
+    await dokun(t, find.text('Kaydet'));
+    expect(find.text('Fatura kaydedildi.'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    final ul = await oku(t, '/api/stok', {'ara': 'SUSAMLI-KRAKER'});
+    final u = (ul['kayitlar'] as List).single as Map;
+    expect(sayi(u['miktar']), 360);
+  });
+
+  testWidgets('Yalnız adet olan ürüne fatura satırından koli tanımlanır', (t) async {
+    await uygulamayiAc(t);
+    final id = (await calistir(t, 'urun_kaydet', {
+      'p': {'kod': 'TST-ADET', 'ad': 'Tek Adet Ürün', 'kdv': 20, 'ana_birim': 'ADET', 'birimler': [{'birim': 'ADET'}]}
+    })) as int;
+    await dokun(t, find.text('Yeni işlem'));
+    await dokun(t, find.text('Alış (satınalma) faturası'));
+    await dokun(t, find.text('Ürün ekle'));
+    await ara(t, 'Kod, ad veya barkod ara', 'TST-ADET');
+    await dokun(t, find.text('Tek Adet Ürün'));
+    await dokun(t, find.text('Koli / paket tanımla'));
+    final b = find.ancestor(of: find.text('Yalnızca koli ekle'), matching: find.bySubtype<ButtonStyleButton>());
+    await bul(t, b);
+    t.widget<ButtonStyleButton>(b).onPressed!();
+    await t.pump();
+    await bul(t, find.widgetWithText(TextField, 'Kaç tane'));
+    await t.enterText(find.widgetWithText(TextField, 'Kaç tane'), '24');
+    await t.pump();
+    await dokun(t, find.text('Kaydet'));
+    expect(find.text('Hangi birimle giriyorsunuz?'), findsOneWidget);
+    await dokun(t, find.widgetWithText(ChoiceChip, 'KOLİ'));
+    await t.enterText(find.widgetWithText(TextField, 'Miktar (KOLİ)'), '2');
+    await t.pump();
+    expect(find.text('2 KOLİ = 48 ADET'), findsOneWidget);
+    await dokun(t, find.text('Tamam'));
+    expect(find.textContaining('2 KOLİ'), findsWidgets);
+    expect(t.takeException(), isNull);
+    final d = await oku(t, '/api/stok/$id');
+    expect({for (final x in d['birimler']) x['birim']: sayi(x['carpan'])}, {'ADET': 1.0, 'KOLİ': 24.0});
+  });
+
   testWidgets('Perakende satış KDV dahil ve peşin: toplam ve kasa doğru', (t) async {
     await uygulamayiAc(t);
     final id = await urunKaydet(t, 'TST-4');

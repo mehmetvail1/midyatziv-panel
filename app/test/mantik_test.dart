@@ -8,11 +8,20 @@ import 'package:ticari_mobil/core/demo_veri.dart';
 import 'package:ticari_mobil/core/logo_aktarim.dart';
 import 'package:ticari_mobil/core/logo_kontrol.dart';
 import 'package:ticari_mobil/ekranlar/fatura_formu.dart' show satirHesap;
+import 'package:ticari_mobil/ekranlar/kart_formlari.dart' show kodOner;
 import 'package:ticari_mobil/ekranlar/secici.dart' show sayiCoz, sayiYaz;
 
 /// Ekrandan bağımsız hesap kuralları. Aynı senaryo supabase/test/veritabani_testi.sql'de
 /// gerçek veritabanı fonksiyonlarıyla da denenir; sonuçlar aynı olmalıdır.
 void main() {
+  test('Addan kart kodu önerilir', () {
+    expect(kodOner("Çay Bardağı 6'lı"), 'CAY-BARDAGI-6-LI');
+    expect(kodOner('  İpek Şeker Üretim A.Ş. '), 'IPEK-SEKER-URETIM-A');
+    expect(kodOner('susamlı kraker'), 'SUSAMLI-KRAKER');
+    expect(kodOner(''), '');
+  });
+
+
   group('Sayı girişi', () {
     test('Türkçe ondalık ve binlik ayırıcı', () {
       expect(sayiCoz('12,5'), 12.5);

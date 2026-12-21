@@ -6,6 +6,32 @@ import '../core/birim.dart';
 import '../core/yetki.dart';
 import 'secici.dart' show sayiCoz, sayiYaz;
 
+/// Addan kart kodu önerir: "Çay Bardağı 6'lı" -> "CAY-BARDAGI-6-LI" (en çok 20 karakter).
+String kodOner(String ad) {
+  const tr = {'ç': 'C', 'Ç': 'C', 'ğ': 'G', 'Ğ': 'G', 'ı': 'I', 'İ': 'I', 'i': 'I', 'ö': 'O', 'Ö': 'O',
+    'ş': 'S', 'Ş': 'S', 'ü': 'U', 'Ü': 'U'};
+  final b = StringBuffer();
+  for (final r in ad.trim().split('')) {
+    b.write(tr[r] ?? r.toUpperCase());
+  }
+  var k = b.toString().replaceAll(RegExp(r'[^A-Z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+  if (k.length > 20) k = k.substring(0, 20).replaceAll(RegExp(r'-+$'), '');
+  return k;
+}
+
+/// Kod kullanıcı tarafından yazılmadıysa (öneriyse) ve başka kartta varsa sonuna -2, -3... eklenip
+/// yeniden denenir.
+Future<dynamic> _otomatikKodla(String kod, bool oneri, Future<dynamic> Function(String kod) kaydet) async {
+  for (var i = 1;; i++) {
+    final k = i == 1 ? kod : '$kod-$i';
+    try {
+      return await kaydet(k);
+    } catch (e) {
+      if (!oneri || i >= 9 || !'$e'.contains('kodu zaten kullanılıyor')) rethrow;
+    }
+  }
+}
+
 // =================================================================== ÜRÜN
 class _Birim {
   final TextEditingController ad;
@@ -36,7 +62,9 @@ class _Birim {
 /// Ürün (malzeme) kartı: genel bilgiler, birimler (koli/paket/adet), barkodlar ve fiyatlar.
 class UrunFormu extends StatefulWidget {
   final int? urunId;
-  const UrunFormu({super.key, this.urunId});
+  /// Yeni ürün için hazır ad (ör. faturada aranıp bulunamayan ad).
+  final String? ilkAd;
+  const UrunFormu({super.key, this.urunId, this.ilkAd});
   @override
   State<UrunFormu> createState() => _UrunFormuState();
 }
@@ -55,15 +83,30 @@ class _UrunFormuState extends State<UrunFormu> {
   List<Map<String, dynamic>> _digerFiyatlar = []; // GENEL/TOPTAN dışındaki listeler korunur
   bool _yukleniyor = false;
   bool _kaydediliyor = false;
+  String _oneriKod = ''; // addan önerilen kod; kullanıcı kodu değiştirmedikçe ad yazıldıkça güncellenir
 
   @override
   void initState() {
     super.initState();
-    if (widget.urunId != null) _yukle();
+    if (widget.urunId != null) {
+      _yukle();
+    } else {
+      _ad.text = widget.ilkAd ?? '';
+      _kod.text = _oneriKod = kodOner(_ad.text);
+      _ad.addListener(_adDegisti);
+    }
+  }
+
+  void _adDegisti() {
+    if (_kod.text != _oneriKod) return;
+    final k = kodOner(_ad.text);
+    if (k == _oneriKod) return;
+    _kod.text = _oneriKod = k;
   }
 
   @override
   void dispose() {
+    _ad.removeListener(_adDegisti);
     for (final c in [_kod, _ad, _grup, _ozel, _uretici, _kdv, _min, _aciklama]) {
       c.dispose();
     }
@@ -207,10 +250,11 @@ class _UrunFormuState extends State<UrunFormu> {
     }
     setState(() => _kaydediliyor = true);
     try {
-      final id = await Api.rpc('urun_kaydet', {
+      final kod = _kod.text.trim();
+      final id = await _otomatikKodla(kod, widget.urunId == null && kod == _oneriKod, (kod) => Api.rpc('urun_kaydet', {
         'p': {
           'id': widget.urunId,
-          'kod': _kod.text.trim(),
+          'kod': kod,
           'ad': _ad.text.trim(),
           'grup': _grup.text.trim(),
           'ozel_kod': _ozel.text.trim(),
@@ -232,7 +276,7 @@ class _UrunFormuState extends State<UrunFormu> {
           ],
           'fiyatlar': fiyatlar,
         }
-      });
+      }));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ürün kaydedildi.')));
       Navigator.pop(context, id);
@@ -439,26 +483,45 @@ const _cariAlanlar = [
 
 class CariFormu extends StatefulWidget {
   final int? cariId;
-  const CariFormu({super.key, this.cariId});
+  /// Yeni cari için hazır unvan ve tür (1 müşteri, 2 tedarikçi, 3 ikisi de).
+  final String? ilkAd;
+  final int? ilkTur;
+  const CariFormu({super.key, this.cariId, this.ilkAd, this.ilkTur});
   @override
   State<CariFormu> createState() => _CariFormuState();
 }
 
 class _CariFormuState extends State<CariFormu> {
   final _c = {for (final a in _cariAlanlar) a.$1: TextEditingController()};
-  int _tur = 1;
+  late int _tur = widget.ilkTur ?? 1;
   bool _aktif = true;
   bool _yukleniyor = false;
   bool _kaydediliyor = false;
+  String _oneriKod = '';
 
   @override
   void initState() {
     super.initState();
-    if (widget.cariId != null) _yukle();
+    if (widget.cariId != null) {
+      _yukle();
+    } else {
+      _c['ad']!.text = widget.ilkAd ?? '';
+      _c['kod']!.text = _oneriKod = kodOner(_c['ad']!.text);
+      _c['ad']!.addListener(_adDegisti);
+    }
+  }
+
+  void _adDegisti() {
+    final kod = _c['kod']!;
+    if (kod.text != _oneriKod) return;
+    final k = kodOner(_c['ad']!.text);
+    if (k == _oneriKod) return;
+    kod.text = _oneriKod = k;
   }
 
   @override
   void dispose() {
+    _c['ad']!.removeListener(_adDegisti);
     for (final c in _c.values) {
       c.dispose();
     }
@@ -490,15 +553,17 @@ class _CariFormuState extends State<CariFormu> {
     }
     setState(() => _kaydediliyor = true);
     try {
-      final id = await Api.rpc('cari_kaydet', {
+      final kod0 = _c['kod']!.text.trim();
+      final id = await _otomatikKodla(kod0, widget.cariId == null && kod0 == _oneriKod, (kod) => Api.rpc('cari_kaydet', {
         'p': {
           'id': widget.cariId,
           for (final a in _cariAlanlar)
             a.$1: a.$1 == 'risk_limiti' ? sayiCoz(_c[a.$1]!.text) : _c[a.$1]!.text.trim(),
+          'kod': kod,
           'tur': _tur,
           'aktif': _aktif,
         }
-      });
+      }));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cari kart kaydedildi.')));
       Navigator.pop(context, id);

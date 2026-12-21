@@ -1,3 +1,15 @@
+## Midyatziv Panel 0.7.2 — Faturadan yeni cari ve yeni ürün
+
+Veritabanı değişmedi.
+
+- **Cari hesap seçerken "Yeni cari":** listede olmayan cari, aranan unvanla açılır; kod addan önerilir
+  (ör. "Yıldız Gıda" -> YILDIZ-GIDA, aynı kod varsa -2, -3 eklenir). Alış faturasında tedarikçi, satışta müşteri
+  olarak başlar. Kaydedilince faturaya seçilmiş gelir.
+- **Malzeme seçerken "Yeni ürün":** listede olmayan ürün, aranan adla ürün kartında açılır; "Koli ve paket ekle"
+  ile içindeki adetler yazılır. Kaydedilince satır en büyük birimle (ör. KOLİ) açılır; adet, paket veya koli seçilir.
+- **Yalnız adet olan ürün:** fatura satırındaki "Koli / paket tanımla" ile ürün kartı açılır, kaydedince satır
+  yeni birimlerle yeniden açılır.
+
 ## Midyatziv Panel 0.7.1 — Yönetici paneli yeniden açıldı
 
 0.7.0 kısa süre geri alınmıştı; aynı özellikler geri geldi. Veritabanında `06_yonetim.sql 02_islemler.sql 05_yedek.sql`

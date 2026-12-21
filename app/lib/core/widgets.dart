@@ -98,6 +98,8 @@ class AramaliListe extends StatefulWidget {
   final Widget? ustBilgi;
   final Widget Function(Map<String, dynamic> ilkSayfa)? ozet;
   final bool aramaVar;
+  /// Arama kutusuna yazılan her değişiklik (ör. "yeni ekle" düğmesi aranan adla açılsın diye).
+  final ValueChanged<String>? araDegisti;
   const AramaliListe({
     super.key,
     required this.yukle,
@@ -106,6 +108,7 @@ class AramaliListe extends StatefulWidget {
     this.ustBilgi,
     this.ozet,
     this.aramaVar = true,
+    this.araDegisti,
   });
 
   @override
@@ -183,6 +186,7 @@ class _AramaliListeState extends State<AramaliListe> {
   }
 
   void _aramaDegisti(String s) {
+    widget.araDegisti?.call(s.trim());
     _gecikme?.cancel();
     _gecikme = Timer(const Duration(milliseconds: 450), () {
       _ara = s.trim();
