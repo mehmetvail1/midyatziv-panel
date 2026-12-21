@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/bicim.dart';
 import '../core/birim.dart';
+import 'kart_formlari.dart' show UrunFormu;
 import 'secici.dart';
 
 const faturaTurleri = <int, String>{
@@ -152,16 +153,51 @@ class _FaturaFormuState extends State<FaturaFormu> {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
       return;
     }
-    final birim = metin(u['ana_birim']);
+    // Faturadan yeni açılan ürün en büyük birimiyle (ör. KOLİ) başlar; alışta genelde öyle gelir.
+    var birim = metin(u['ana_birim']);
+    if (st['yeni'] == true) {
+      final bl = (u['birimler'] as List? ?? []).cast<Map>();
+      if (bl.isNotEmpty) {
+        birim = metin((bl.reduce((a, b) => sayiOf(b['carpan']) > sayiOf(a['carpan']) ? b : a))['birim']);
+      }
+    }
+    double carpan = 1;
+    for (final b in (u['birimler'] as List? ?? []).cast<Map>()) {
+      if (b['birim'] == birim) carpan = sayiOf(b['carpan']) <= 0 ? 1 : sayiOf(b['carpan']);
+    }
     final s = <String, dynamic>{
-      'urun_id': u['ref'], 'kod': u['kod'], 'ad': u['ad'], 'birim': birim, 'carpan': 1.0,
+      'urun_id': u['ref'], 'kod': u['kod'], 'ad': u['ad'], 'birim': birim, 'carpan': carpan,
       'miktar': 1.0, 'fiyat': _birimFiyati(u, birim), 'kdv_orani': sayiOf(u['kdv_orani']), 'indirim_orani': 0.0,
     };
     final d = await _satirDuzenle(s, u);
     if (d != null) setState(() => _satirlar.add(d));
   }
 
+  /// Satır düzenleme. Üründe koli / paket tanımlı değilse satırdan ürün kartı açılıp tanımlanabilir;
+  /// kart kaydedilince satır yeni birimlerle yeniden açılır.
   Future<Map<String, dynamic>?> _satirDuzenle(Map<String, dynamic> s,
+      [Map<String, dynamic>? urun, VoidCallback? sil]) async {
+    var u = urun;
+    while (true) {
+      final r = await _satirSayfasi(s, u, sil);
+      if (r == null || r['__kart'] != true) return r;
+      if (!mounted) return null;
+      final kayit = await Navigator.push<dynamic>(
+          context, MaterialPageRoute(builder: (_) => UrunFormu(urunId: (s['urun_id'] as num).toInt())));
+      if (!mounted) return null;
+      u = null; // ürün yeniden okunur
+      if (kayit != null) {
+        // Yeni birimlerle çarpan bozulmasın diye satır ana birime döner.
+        try {
+          final y = await _urunDetay(s['urun_id']);
+          s = {...s, 'birim': metin(y['ana_birim']), 'carpan': 1.0};
+          u = y;
+        } catch (_) {}
+      }
+    }
+  }
+
+  Future<Map<String, dynamic>?> _satirSayfasi(Map<String, dynamic> s,
       [Map<String, dynamic>? urun, VoidCallback? sil]) async {
     Map<String, dynamic> u;
     try {
@@ -218,6 +254,15 @@ class _FaturaFormuState extends State<FaturaFormu> {
                 ),
               const SizedBox(height: 8),
             ],
+            if (birimler.length <= 1 && !_yukleniyor)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => Navigator.pop(c, <String, dynamic>{'__kart': true}),
+                  icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                  label: const Text('Koli / paket tanımla'),
+                ),
+              ),
             Row(children: [
               Expanded(child: _sayiAlani(m, 'Miktar ($birim)', otomatik: true, degisti: () => ss(() {}))),
               const SizedBox(width: 8),
@@ -329,7 +374,9 @@ class _FaturaFormuState extends State<FaturaFormu> {
         }
       });
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Fatura kaydedildi.')));
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Fatura kaydedildi.')));
       Navigator.pop(context, id);
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Kaydedilemedi: $e')));
@@ -393,7 +440,7 @@ class _FaturaFormuState extends State<FaturaFormu> {
                 deger: _cari == null ? null : '${metin(_cari!['kod'])}  ${metin(_cari!['ad'])}',
                 ikon: Icons.person,
                 onTap: () async {
-                  final c = await cariSec(context);
+                  final c = await cariSec(context, yeniTur: _alisFiyati ? 2 : 1);
                   if (c != null) setState(() => _cari = c);
                 },
               ),

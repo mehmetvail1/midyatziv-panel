@@ -3,41 +3,84 @@ import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/bicim.dart';
 import '../core/widgets.dart';
+import 'kart_formlari.dart' show CariFormu, UrunFormu;
 
 /// Cari hesap seçtirir. Seçilenin {ref, kod, ad, ...} haritasını döndürür.
-Future<Map<String, dynamic>?> cariSec(BuildContext context, {String tur = ''}) {
+/// Listede yoksa "Yeni cari" ile aranan unvanla yeni kart açılır ve kaydedilen kart seçilmiş olur
+/// (yeniTur: 1 müşteri, 2 tedarikçi, 3 ikisi de).
+Future<Map<String, dynamic>?> cariSec(BuildContext context, {String tur = '', int yeniTur = 3}) {
+  var aranan = '';
   return Navigator.push<Map<String, dynamic>>(
     context,
     MaterialPageRoute(
       fullscreenDialog: true,
-      builder: (c) => Scaffold(
-        appBar: AppBar(title: const Text('Cari hesap seçin')),
-        body: AramaliListe(
-          ipucu: 'Kod, unvan veya telefon ara',
-          yukle: (ara, sayfa) async =>
-              await Api.get('/api/cari', {'ara': ara, 'sayfa': '$sayfa', 'tur': tur}) as Map<String, dynamic>,
-          satir: (c2, s) => ListTile(
-            title: Text(metin(s['ad'])),
-            subtitle: Text([metin(s['kod']), metin(s['sehir'])].where((e) => e.isNotEmpty).join('  •  ')),
-            trailing: Text(para(sayiOf(s['bakiye']).abs()), style: const TextStyle(fontSize: 12)),
-            onTap: () => Navigator.pop(c2, s),
+      builder: (c) {
+        Future<void> yeni(BuildContext c2) async {
+          final id = await Navigator.push<dynamic>(
+              c2, MaterialPageRoute(builder: (_) => CariFormu(ilkAd: aranan, ilkTur: yeniTur)));
+          if (id == null || !c2.mounted) return;
+          try {
+            final k = await Api.get('/api/cari/$id', {'bas': isoTarih(DateTime.now()), 'bit': isoTarih(DateTime.now())})
+                as Map<String, dynamic>;
+            if (c2.mounted) Navigator.pop(c2, {...k, 'ref': id});
+          } catch (e) {
+            if (c2.mounted) ScaffoldMessenger.of(c2).showSnackBar(SnackBar(content: Text('$e')));
+          }
+        }
+
+        return Scaffold(
+          appBar: AppBar(title: const Text('Cari hesap seçin')),
+          floatingActionButton: Builder(
+            builder: (c2) => FloatingActionButton.extended(
+              heroTag: 'yeni_cari',
+              onPressed: () => yeni(c2),
+              icon: const Icon(Icons.person_add),
+              label: const Text('Yeni cari'),
+            ),
           ),
-        ),
-      ),
+          body: AramaliListe(
+            ipucu: 'Kod, unvan veya telefon ara',
+            araDegisti: (s) => aranan = s,
+            yukle: (ara, sayfa) async =>
+                await Api.get('/api/cari', {'ara': ara, 'sayfa': '$sayfa', 'tur': tur}) as Map<String, dynamic>,
+            satir: (c2, s) => ListTile(
+              title: Text(metin(s['ad'])),
+              subtitle: Text([metin(s['kod']), metin(s['sehir'])].where((e) => e.isNotEmpty).join('  •  ')),
+              trailing: Text(para(sayiOf(s['bakiye']).abs()), style: const TextStyle(fontSize: 12)),
+              onTap: () => Navigator.pop(c2, s),
+            ),
+          ),
+        );
+      },
     ),
   );
 }
 
-/// Malzeme seçtirir.
+/// Malzeme seçtirir. Listede yoksa "Yeni ürün" ile aranan adla yeni kart açılır (koli / paket / adet
+/// orada tanımlanır); kaydedilen ürün {ref, yeni: true} olarak döner.
 Future<Map<String, dynamic>?> stokSec(BuildContext context) {
+  var aranan = '';
   return Navigator.push<Map<String, dynamic>>(
     context,
     MaterialPageRoute(
       fullscreenDialog: true,
       builder: (c) => Scaffold(
         appBar: AppBar(title: const Text('Malzeme seçin')),
+        floatingActionButton: Builder(
+          builder: (c2) => FloatingActionButton.extended(
+            heroTag: 'yeni_urun',
+            onPressed: () async {
+              final id = await Navigator.push<dynamic>(
+                  c2, MaterialPageRoute(builder: (_) => UrunFormu(ilkAd: aranan)));
+              if (id != null && c2.mounted) Navigator.pop(c2, {'ref': id, 'yeni': true});
+            },
+            icon: const Icon(Icons.add_box_outlined),
+            label: const Text('Yeni ürün'),
+          ),
+        ),
         body: AramaliListe(
           ipucu: 'Kod, ad veya barkod ara',
+          araDegisti: (s) => aranan = s,
           yukle: (ara, sayfa) async =>
               await Api.get('/api/stok', {'ara': ara, 'sayfa': '$sayfa'}) as Map<String, dynamic>,
           satir: (c2, s) => ListTile(
