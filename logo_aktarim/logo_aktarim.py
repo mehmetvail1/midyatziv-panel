@@ -13,7 +13,7 @@ import json
 import os
 import sys
 
-SURUM = "0.6.8"
+SURUM = "0.7.0"
 
 
 def taban_klasor():
