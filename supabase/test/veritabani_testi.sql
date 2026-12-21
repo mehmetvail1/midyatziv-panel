@@ -28,9 +28,9 @@ begin
 end $$;
 grant execute on function public.test_esit, public.test_hata to authenticated, anon;
 
--- Yetkili kullanıcı olarak çalış
+-- Yönetici olarak çalış (06_yonetim.sql'den sonra eski yetkili hesap "kullanıcı" olur; aşağıda ayrıca denenir)
 set role authenticated;
-select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
 select test_esit('sürüm', 2, api_surum());
 select test_esit('yetkili_mi', 1, yetkili_mi()::int);
 
@@ -171,6 +171,98 @@ select test_esit('geri yükleme: reddedilen dosya hiçbir şeyi silmez', 1, ((se
 select test_hata('geri yükleme: hatalı satır olursa hiçbir şey değişmez',
   $q$select yedek_geri_yukle(jsonb_set((select j from yedek), '{tablolar,fatura_satir}', '[{"id":1}]'))$q$, 'null value');
 select test_esit('geri yükleme: hatadan sonra veriler yerinde', (select n from once where t = 'fatura'), (select count(*) from fatura));
+
+-- ------------------------------------------------------------ yönetici paneli ve izinler
+select test_esit('yönetici rolü', 1, (benim_rolum()->>'rol' = 'admin')::int);
+select test_esit('yönetici kullanıcıları görür', 2, (select jsonb_array_length(yonetim_kullanicilar())));
+select x->>'user_id' as kullanici from jsonb_array_elements(yonetim_kullanicilar()) x where x->>'rol' = 'kullanici' \gset
+select fatura_kaydet(jsonb_build_object('tur',8,'tarih',current_date,'cari_id',:musteri,'satirlar',
+  jsonb_build_array(jsonb_build_object('urun_id',:urun,'birim','ADET','miktar',2,'fiyat',10)))) as yf \gset
+select test_esit('yeni faturada günlüğe tek satır, son toplamla', 1, (select count(*) from islem_gunlugu g
+  where g.tablo = 'fatura' and g.kayit_id = :yf and g.islem = 'ekle' and (g.yeni->>'net')::numeric > 0));
+select test_esit('yeni faturada günlükte başka satır yok', 1, (select count(*) from islem_gunlugu where tablo = 'fatura' and kayit_id = :yf));
+select test_esit('logo aktarımı günlüğe kart kart yazılmaz', 0, (select count(*) from islem_gunlugu where ozet like 'CAY-1%' and islem = 'ekle'));
+
+-- kullanıcı olarak
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
+select test_esit('kullanıcı rolü', 1, (benim_rolum()->>'rol' = 'kullanici')::int);
+select test_esit('kullanıcı verilere erişir', 1, ((select count(*) from cari) > 0)::int);
+select test_hata('kullanıcı yedek alamaz', 'select yedek_al()', 'yetkiniz yok');
+select test_hata('kullanıcı geri yükleyemez', $q$select yedek_geri_yukle('{"bicim":"midyatziv-yedek"}')$q$, 'yetkiniz yok');
+select test_hata('kullanıcı Logo aktaramaz', $q$select logo_aktar('{"temizle":false}')$q$, 'yalnızca yönetici');
+select test_hata('kullanıcı yönetim panelini açamaz', 'select yonetim_kullanicilar()', 'yalnızca yönetici');
+select test_hata('kullanıcı başkasının şifresini değiştiremez', $q$select yonetim_sifre('11111111-1111-1111-1111-111111111111', 'abcdefgh1')$q$, 'yalnızca yönetici');
+select test_esit('kullanıcı işlem günlüğünü göremez', 0, (select count(*) from islem_gunlugu));
+select test_hata('kullanıcı günlüğe yazamaz', $q$insert into islem_gunlugu (tablo, islem) values ('x', 'y')$q$, 'permission denied');
+select test_esit('kullanıcı yedek durumunu göremez', 1, (yedek_durum() is null)::int);
+select test_esit('kullanıcı logo kontrolünü göremez', 1, (logo_kontrol() is null)::int);
+-- izinler açıkken kullanıcı her şeyi yapar
+select fatura_kaydet(jsonb_build_object('tur',8,'tarih',current_date,'cari_id',:musteri,'satirlar',
+  jsonb_build_array(jsonb_build_object('urun_id',:urun,'birim','ADET','miktar',1,'fiyat',10)))) as kf1 \gset
+select fatura_iptal(:kf1) \g /dev/null
+select test_esit('izin açıkken kullanıcı iptal eder', 1, (select iptal::int from fatura where id = :kf1));
+
+-- yönetici izinleri kapatır
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
+select yonetim_kullanici_ayarla(:'kullanici', true,
+  '{"fiyat_degistir":false,"fatura_iptal":false,"fatura_sil":false,"kasa_sil":false,"baska":true}') \g /dev/null
+select test_esit('bilinmeyen izin kaydedilmez', 4, (select count(*) from jsonb_array_elements(yonetim_kullanicilar()) x, jsonb_object_keys(x->'izinler') where x->>'user_id' = :'kullanici'));
+select test_hata('yönetici hesabı panelden kapatılamaz',
+  $q$select yonetim_kullanici_ayarla('33333333-3333-3333-3333-333333333333', false, '{}')$q$, 'yönetici hesabı');
+select kasa_islem_kaydet(jsonb_build_object('kasa_id',:kasa,'tur','gelir','tarih',current_date,'tutar',5)) as kh \gset
+
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
+select fatura_kaydet(jsonb_build_object('tur',8,'tarih',current_date,'cari_id',:musteri,'satirlar',
+  jsonb_build_array(jsonb_build_object('urun_id',:urun,'birim','ADET','miktar',1,'fiyat',10)))) as kf2 \gset
+select test_esit('izin kapalıyken de satış yapılır', 1, (select count(*) from fatura where id = :kf2));
+select test_hata('fatura iptal izni yok', format('select fatura_iptal(%s)', :kf2), 'iptal etme yetkiniz yok');
+select test_hata('fatura silme izni yok', format('select fatura_sil(%s)', :kf2), 'silme yetkiniz yok');
+select test_hata('tabloya doğrudan iptal yazılamaz', format('update fatura set iptal = true where id = %s', :kf2), 'iptal etme yetkiniz yok');
+select test_hata('tablodan doğrudan fatura silinemez', format('delete from fatura where id = %s', :kf2), 'silme yetkiniz yok');
+select test_hata('kasa işlemi silme izni yok', format('select kasa_islem_sil(%s)', :kh), 'silme yetkiniz yok');
+select kasa_islem_kaydet(jsonb_build_object('id',:kh,'kasa_id',:kasa,'tur','gelir','tarih',current_date,'tutar',7)) as kh2 \gset
+select test_esit('kasa işlemi düzeltmek silme sayılmaz', 7, (select giris from kasa_hareket where id = :kh2));
+select test_hata('fiyat değiştirme izni yok', format($q$select urun_kaydet(%L)$q$, (
+  select jsonb_build_object('id',:urun,'kod','U1','ad','Ürün 1','ana_birim','ADET',
+         'fiyatlar', jsonb_build_array(jsonb_build_object('tur','satis','liste','GENEL','birim','ADET','fiyat',99))))), 'Fiyat değiştirme');
+select test_esit('fiyat aynıysa ürün kartı kaydedilir', 1, (select urun_kaydet(
+  jsonb_build_object('id',:urun,'kod','U1','ad','Ürün 1 yeni ad','ana_birim','ADET',
+    'birimler', (select jsonb_agg(jsonb_build_object('birim',birim,'carpan',carpan,'ic_birim',ic_birim,'ic_adet',ic_adet,'barkod',barkod)) from urun_birim where urun_id = :urun),
+    'fiyatlar', (select jsonb_agg(jsonb_build_object('tur',tur,'liste',liste,'birim',birim,'fiyat',fiyat,'kdv_dahil',kdv_dahil)) from fiyat where urun_id = :urun)))
+  = :urun)::int);
+select test_hata('tabloya doğrudan fiyat yazılamaz', format('update fiyat set fiyat = 1 where urun_id = %s', :urun), 'Fiyat değiştirme');
+select urun_kaydet('{"kod":"KULLANICI-1","ad":"Kullanıcının ürünü","fiyatlar":[{"tur":"satis","liste":"GENEL","birim":"ADET","fiyat":5}]}') as kurun \gset
+select test_esit('yeni ürünün ilk fiyatı girilir', 1, (select count(*) from fiyat where urun_id = :kurun));
+
+-- yönetici günlüğü ve hesabı kapatma / şifre
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
+select test_esit('günlükte kullanıcının faturası', 1, (select count(*) from islem_gunlugu where tablo = 'fatura' and kayit_id = :kf2 and eposta = 'mehmet@ticari.app'));
+select test_esit('günlükte iptal', 1, (select count(*) from islem_gunlugu where tablo = 'fatura' and kayit_id = :kf1 and islem = 'iptal'));
+select test_esit('günlükte ad değişikliği', 1, (select count(*) from islem_gunlugu where tablo = 'urun' and kayit_id = :urun and ozet like 'U1 Ürün 1 yeni ad (değişen: ad)'));
+select urun_kaydet(jsonb_build_object('id',:urun,'kod','U1','ad','Ürün 1 yeni ad','ana_birim','ADET',
+    'fiyatlar', jsonb_build_array(jsonb_build_object('tur','satis','liste','GENEL','birim','ADET','fiyat',12)))) \g /dev/null
+select test_esit('yönetici fiyat değiştirir, günlüğe tek satır', 1, (select count(*) from islem_gunlugu
+  where tablo = 'fiyat' and kayit_id = :urun and ozet like '%+satış GENEL ADET 12%' and ozet like '%-satış GENEL ADET 10%'));
+select test_esit('günlük sayfası', 1, ((yonetim_gunluk(0, 'mehmet')->'kayitlar'->0->>'eposta') = 'mehmet@ticari.app')::int);
+select yonetim_sifre(:'kullanici', 'YeniSifre123') \g /dev/null
+reset role;
+select test_esit('şifre bcrypt ile yazıldı', 1, (select (extensions.crypt('YeniSifre123', encrypted_password) = encrypted_password)::int from auth.users where id = :'kullanici'));
+select test_esit('şifre değişince oturumlar kapanır', 0, (select count(*) from auth.sessions where user_id = :'kullanici'));
+set role authenticated;
+select test_hata('kısa şifre', format($q$select yonetim_sifre(%L, 'kisa')$q$, :'kullanici'), 'en az 8');
+select test_hata('yönetici kendi şifresini buradan değiştiremez', $q$select yonetim_sifre('33333333-3333-3333-3333-333333333333', 'YeniSifre123')$q$, 'Kullanıcı bulunamadı');
+select test_esit('günlükte şifre değişikliği var, şifrenin kendisi yok', 0, (select count(*) from islem_gunlugu where ozet like '%YeniSifre123%' or eski::text like '%YeniSifre123%' or yeni::text like '%YeniSifre123%'));
+select yonetim_kullanici_ayarla(:'kullanici', false, '{}') \g /dev/null
+
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
+select test_esit('kapatılan hesap verileri göremez', 0, (select count(*) from cari));
+select test_esit('kapatılan hesap durumunu öğrenir', 1, ((benim_rolum()->>'aktif')::boolean = false)::int);
+select test_hata('kapatılan hesap kayıt yapamaz', $q$select cari_kaydet('{"kod":"KAPALI","ad":"x"}')$q$, 'row-level security');
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
+select yonetim_kullanici_ayarla(:'kullanici', true, '{}') \g /dev/null
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
+select test_esit('yeniden açılan hesap izinleri varsayılan (açık)', 1, izin_var('fatura_iptal')::int);
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
 
 -- Güvenlik: yetkisiz kullanıcı ve anonim erişim
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false) \g /dev/null
