@@ -116,6 +116,8 @@ class _GirisEkraniState extends State<GirisEkrani> {
                     icon: const Icon(Icons.settings),
                     label: const Text('Ayarlar / demo modu'),
                   ),
+                  Text('Sürüm $uygulamaSurumu',
+                      textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12)),
                 ]),
               ),
             ),

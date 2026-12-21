@@ -1,3 +1,12 @@
+## Midyatziv Panel 0.7.1 — Yönetici paneli yeniden açıldı
+
+0.7.0 kısa süre geri alınmıştı; aynı özellikler geri geldi. Veritabanında `06_yonetim.sql 02_islemler.sql 05_yedek.sql`
+yeniden çalıştırılır (veri silmez).
+
+- Giriş ekranında sürüm numarası, ana sayfanın altında hesabın rolü (Yönetici / Kullanıcı) görünür; hangi sürümün
+  açıldığı ve hangi hesapla girildiği buradan anlaşılır.
+- Yönetici girişi: kullanıcı adı `admin`, şifre Supabase'de bu hesaba verilen şifre.
+
 ## Midyatziv Panel 0.7.0 — Yönetici paneli
 
 Veritabanına `supabase/06_yonetim.sql` eklendi; `02_islemler.sql` ve `05_yedek.sql` güncellendi. Önce Supabase'de

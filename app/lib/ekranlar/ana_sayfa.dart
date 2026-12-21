@@ -135,7 +135,8 @@ class _AnaSayfaState extends State<AnaSayfa> {
           ),
           const SizedBox(height: 12),
           Center(
-            child: Text('Sürüm $uygulamaSurumu${Bulut.kullanici != null ? '  •  ${Bulut.kullanici}' : ''}',
+            child: Text('Sürüm $uygulamaSurumu${Bulut.kullanici != null ? '  •  ${Bulut.kullanici}' : ''}'
+                '${demo ? '' : '  •  ${Yetki.yonetici ? 'Yönetici' : 'Kullanıcı'}'}',
                 style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12)),
           ),
         ],
