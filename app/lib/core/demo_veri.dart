@@ -9,6 +9,16 @@ class DemoVeri {
   static int _sira = 0;
   static int _yeniId() => ++_sira;
 
+  /// Yalnızca testler için: kasa kartlarını geçici olarak boşaltır; dönen işlev eskilerini geri koyar.
+  static void Function() testKasalariBosalt() {
+    _hazirla();
+    final eski = [..._kasa];
+    _kasa.clear();
+    return () => _kasa
+      ..clear()
+      ..addAll(eski);
+  }
+
   static final List<Map<String, dynamic>> _ambar = [
     {'no': 0, 'ad': 'Merkez Depo'},
     {'no': 1, 'ad': 'Mağaza'},

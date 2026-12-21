@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/bicim.dart';
 import '../core/birim.dart';
-import 'kart_formlari.dart' show UrunFormu;
+import 'kart_formlari.dart' show UrunFormu, yeniKasaEkle;
 import 'secici.dart';
 
 const faturaTurleri = <int, String>{
@@ -53,8 +53,11 @@ class _FaturaFormuState extends State<FaturaFormu> {
   final _belge = TextEditingController();
   final _aciklama = TextEditingController();
   final List<Map<String, dynamic>> _satirlar = [];
-  List<Map<String, dynamic>> _ambarlar = [{'no': 0, 'ad': 'Merkez'}];
+  List<Map<String, dynamic>> _ambarlar = [
+    {'no': 0, 'ad': 'Merkez'}
+  ];
   List<Map<String, dynamic>> _kasalar = [];
+  bool _kasaYuklendi = false;
   bool _yukleniyor = false;
   bool _kaydediliyor = false;
 
@@ -69,14 +72,37 @@ class _FaturaFormuState extends State<FaturaFormu> {
     Api.get('/api/ambar').then((r) {
       if (mounted) setState(() => _ambarlar = ((r as Map)['kayitlar'] as List).cast<Map<String, dynamic>>());
     }).catchError((_) {});
-    Api.get('/api/kasa').then((r) {
+    _kasalariYukle();
+    if (widget.faturaId != null) _yukle();
+  }
+
+  /// Kasalar okunur. Hiç kasa yoksa yeni fatura veresiye (peşin kapalı) başlar; yoksa kasa
+  /// seçilemediği için fatura kaydedilemiyordu.
+  Future<void> _kasalariYukle({bool ilkOtomatik = true}) async {
+    try {
+      final r = await Api.get('/api/kasa');
       if (!mounted) return;
       setState(() {
         _kasalar = ((r as Map)['kayitlar'] as List).cast<Map<String, dynamic>>();
-        _kasaId ??= _kasalar.isEmpty ? null : (_kasalar.first['ref'] as num).toInt();
+        _kasaYuklendi = true;
+        if (_kasaId == null || !_kasalar.any((k) => k['ref'] == _kasaId)) {
+          _kasaId = _kasalar.isEmpty ? null : (_kasalar.first['ref'] as num).toInt();
+        }
+        if (_kasalar.isEmpty && ilkOtomatik && widget.faturaId == null) _pesin = false;
       });
-    }).catchError((_) {});
-    if (widget.faturaId != null) _yukle();
+    } catch (_) {
+      if (mounted) setState(() => _kasaYuklendi = true);
+    }
+  }
+
+  Future<void> _kasaEkle() async {
+    if (await yeniKasaEkle(context)) {
+      await _kasalariYukle(ilkOtomatik: false);
+      // Yeni eklenen kasa (en büyük numaralı) seçilir.
+      if (mounted && _kasalar.isNotEmpty) {
+        setState(() => _kasaId = _kasalar.map((k) => (k['ref'] as num).toInt()).reduce((a, b) => a > b ? a : b));
+      }
+    }
   }
 
   Future<void> _yukle() async {
@@ -96,8 +122,14 @@ class _FaturaFormuState extends State<FaturaFormu> {
         _aciklama.text = metin(f['aciklama']);
         for (final s in (f['satirlar'] as List)) {
           _satirlar.add({
-            'urun_id': s['urun_id'], 'kod': s['kod'], 'ad': s['ad'], 'birim': s['birim'], 'carpan': s['carpan'],
-            'miktar': sayiOf(s['miktar']), 'fiyat': sayiOf(s['fiyat']), 'kdv_orani': sayiOf(s['kdv_orani']),
+            'urun_id': s['urun_id'],
+            'kod': s['kod'],
+            'ad': s['ad'],
+            'birim': s['birim'],
+            'carpan': s['carpan'],
+            'miktar': sayiOf(s['miktar']),
+            'fiyat': sayiOf(s['fiyat']),
+            'kdv_orani': sayiOf(s['kdv_orani']),
             'indirim_orani': sayiOf(s['indirim_orani']),
           });
         }
@@ -137,8 +169,8 @@ class _FaturaFormuState extends State<FaturaFormu> {
     final ayni = f.where((x) => x['birim'] == birim).toList();
     if (ayni.isNotEmpty) return _kdvUyarla(u, ayni.first as Map);
     final ana = f.where((x) => x['birim'] == u['ana_birim']).toList();
-    final carpan = sayiOf((u['birimler'] as List? ?? [])
-        .firstWhere((b) => b['birim'] == birim, orElse: () => {'carpan': 1})['carpan']);
+    final carpan = sayiOf(
+        (u['birimler'] as List? ?? []).firstWhere((b) => b['birim'] == birim, orElse: () => {'carpan': 1})['carpan']);
     if (ana.isNotEmpty) return _kdvUyarla(u, ana.first as Map) * carpan;
     return 0;
   }
@@ -166,8 +198,15 @@ class _FaturaFormuState extends State<FaturaFormu> {
       if (b['birim'] == birim) carpan = sayiOf(b['carpan']) <= 0 ? 1 : sayiOf(b['carpan']);
     }
     final s = <String, dynamic>{
-      'urun_id': u['ref'], 'kod': u['kod'], 'ad': u['ad'], 'birim': birim, 'carpan': carpan,
-      'miktar': 1.0, 'fiyat': _birimFiyati(u, birim), 'kdv_orani': sayiOf(u['kdv_orani']), 'indirim_orani': 0.0,
+      'urun_id': u['ref'],
+      'kod': u['kod'],
+      'ad': u['ad'],
+      'birim': birim,
+      'carpan': carpan,
+      'miktar': 1.0,
+      'fiyat': _birimFiyati(u, birim),
+      'kdv_orani': sayiOf(u['kdv_orani']),
+      'indirim_orani': 0.0,
     };
     final d = await _satirDuzenle(s, u);
     if (d != null) setState(() => _satirlar.add(d));
@@ -320,7 +359,12 @@ class _FaturaFormuState extends State<FaturaFormu> {
                   return;
                 }
                 Navigator.pop(c, <String, dynamic>{
-                  ...s, 'birim': birim, 'carpan': carpanOf(birim), 'miktar': m2, 'fiyat': ff, 'kdv_orani': kk,
+                  ...s,
+                  'birim': birim,
+                  'carpan': carpanOf(birim),
+                  'miktar': m2,
+                  'fiyat': ff,
+                  'kdv_orani': kk,
                   'indirim_orani': ii,
                 });
               },
@@ -346,7 +390,11 @@ class _FaturaFormuState extends State<FaturaFormu> {
     String? hata;
     if (_cari == null) hata = 'Cari hesap seçin';
     if (_satirlar.isEmpty) hata ??= 'En az bir satır ekleyin';
-    if (_pesin && _kasaId == null) hata ??= 'Peşin fatura için kasa seçin';
+    if (_pesin && _kasaId == null) {
+      hata ??= _kasalar.isEmpty
+          ? 'Tanımlı kasa yok. Kasa ekleyin ya da "Peşin" düğmesini kapatıp veresiye kaydedin.'
+          : 'Peşin fatura için kasa seçin ya da "Peşin" düğmesini kapatın (veresiye).';
+    }
     if (hata != null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(hata)));
       return;
@@ -367,8 +415,12 @@ class _FaturaFormuState extends State<FaturaFormu> {
           'satirlar': [
             for (final s in _satirlar)
               {
-                'urun_id': s['urun_id'], 'birim': s['birim'], 'miktar': s['miktar'], 'fiyat': s['fiyat'],
-                'kdv_orani': s['kdv_orani'], 'indirim_orani': s['indirim_orani'],
+                'urun_id': s['urun_id'],
+                'birim': s['birim'],
+                'miktar': s['miktar'],
+                'fiyat': s['fiyat'],
+                'kdv_orani': s['kdv_orani'],
+                'indirim_orani': s['indirim_orani'],
               }
           ],
         }
@@ -458,19 +510,57 @@ class _FaturaFormuState extends State<FaturaFormu> {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(odemeYonu ? 'Peşin ödendi (kasadan)' : 'Peşin tahsil edildi (kasaya)'),
+                subtitle: Text(
+                    _pesin
+                        ? (odemeYonu ? 'Tutar seçilen kasadan çıkar' : 'Tutar seçilen kasaya girer')
+                        : 'Veresiye: tutar cari hesabın bakiyesine yazılır, ödeme sonra alınır',
+                    style: const TextStyle(fontSize: 12)),
                 value: _pesin,
                 onChanged: (v) => setState(() => _pesin = v),
               ),
-              if (_pesin)
-                DropdownButtonFormField<int>(
-                  value: _kasalar.any((k) => k['ref'] == _kasaId) ? _kasaId : null,
-                  decoration: const InputDecoration(labelText: 'Kasa', border: OutlineInputBorder()),
-                  items: [
-                    for (final k in _kasalar)
-                      DropdownMenuItem(value: (k['ref'] as num).toInt(), child: Text('${k['kod']}  ${metin(k['ad'])}')),
-                  ],
-                  onChanged: (v) => setState(() => _kasaId = v),
-                ),
+              if (_pesin && _kasaYuklendi && _kasalar.isEmpty)
+                Card(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text('Henüz kasa tanımlı değil, bu yüzden kasa seçilemiyor.'),
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 8, runSpacing: 4, children: [
+                        FilledButton.tonalIcon(
+                          onPressed: _kasaEkle,
+                          icon: const Icon(Icons.add),
+                          label: const Text('Kasa ekle'),
+                        ),
+                        OutlinedButton(
+                          onPressed: () => setState(() => _pesin = false),
+                          child: const Text('Veresiye kaydet'),
+                        ),
+                      ]),
+                    ]),
+                  ),
+                )
+              else if (_pesin)
+                Row(children: [
+                  Expanded(
+                    child: DropdownButtonFormField<int>(
+                      value: _kasalar.any((k) => k['ref'] == _kasaId) ? _kasaId : null,
+                      decoration: const InputDecoration(labelText: 'Kasa', border: OutlineInputBorder()),
+                      items: [
+                        for (final k in _kasalar)
+                          DropdownMenuItem(
+                              value: (k['ref'] as num).toInt(), child: Text('${k['kod']}  ${metin(k['ad'])}')),
+                      ],
+                      onChanged: (v) => setState(() => _kasaId = v),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  IconButton.filledTonal(
+                    tooltip: 'Yeni kasa',
+                    onPressed: _kasaEkle,
+                    icon: const Icon(Icons.add),
+                  ),
+                ]),
               const SizedBox(height: 8),
               Row(children: [
                 Text('Satırlar', style: Theme.of(context).textTheme.titleMedium),

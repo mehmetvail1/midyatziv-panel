@@ -1,3 +1,13 @@
+## Midyatziv Panel 0.7.3 — Faturadan yeni kasa, veresiye fatura
+
+Veritabanı değişmedi.
+
+- Veritabanında hiç kasa yokken perakende fatura "peşin" açık başlıyor, kasa seçilemediği için kaydedilemiyordu.
+  Artık kasa yoksa fatura veresiye başlar; tutar cari hesabın bakiyesine yazılır.
+- Peşin açıkken kasa listesinin yanında "Yeni kasa" düğmesi var; eklenen kasa seçilmiş gelir. Kasa yoksa
+  "Kasa ekle" ve "Veresiye kaydet" düğmeleri görünür.
+- Peşin düğmesinin altında, kapalıyken tutarın cari hesaba yazıldığı yazar.
+
 ## Midyatziv Panel 0.7.2 — Faturadan yeni cari ve yeni ürün
 
 Veritabanı değişmedi.
