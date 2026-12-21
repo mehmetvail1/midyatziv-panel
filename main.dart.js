@@ -112145,7 +112145,7 @@ p.push(A.M(["tarih",o,"temizle",!1,a,s.dJ(l,n,m>s.gG(l)?s.gG(l):m)],r,q))}},
 $S:654}
 A.CY.prototype={
 J(a){var s=null,r=t.p,q=A.b([A.ey(B.zV,A.F(a).ax.fy,s,48),B.bG,A.V(J.a4(this.c),s,s,s,s,B.de,s,s)],r)
-B.c.P(q,A.b([B.bG,A.rf(B.A5,B.amH,this.d)],r))
+B.c.P(q,A.b([B.bG,A.rf(B.A5,B.amG,this.d)],r))
 return A.eu(new A.aL(B.zg,A.bV(q,B.A,B.q,B.b4),s),s,s)}}
 A.oj.prototype={
 J(a){var s=null
@@ -112306,7 +112306,7 @@ $2(a,b){return B.z0},
 $S:655}
 A.aAb.prototype={
 $2(a,b){var s=null,r=this.a,q=r.d
-if(b>=q.length){if(r.z!=null)return A.i8(B.am9,s,s,new A.aAa(r),s,s)
+if(b>=q.length){if(r.z!=null)return A.i8(B.am8,s,s,new A.aAa(r),s,s)
 return B.abR}return r.a.a7B(a,q[b])},
 $S:73}
 A.aAa.prototype={
@@ -112377,7 +112377,7 @@ return A.o(A.bw(o,!1).dR(p),$async$wv)
 case 2:q.L(new A.azo(q))
 return A.w(null,r)}})
 return A.x($async$wv,r)},
-J(a){var s,r,q,p,o,n=this,m=null,l=A.of(),k=A.bu(a,m,t.l).w,j=t.p,i=A.fo(A.b([A.hs(m,m,m,B.A5,m,m,new A.azy(n),m,m,m,"Yenile"),A.hs(m,m,m,B.A7,m,m,new A.azz(a),m,m,m,"Ayarlar")],j),m,m,m,m,m,m,m,B.amL),h=A.aZ0(B.eu,B.aml,new A.azA(n,a)),g=A.b([],j)
+J(a){var s,r,q,p,o,n=this,m=null,l=A.of(),k=A.bu(a,m,t.l).w,j=t.p,i=A.fo(A.b([A.hs(m,m,m,B.A5,m,m,new A.azy(n),m,m,m,"Yenile"),A.hs(m,m,m,B.A7,m,m,new A.azz(a),m,m,m,"Ayarlar")],j),m,m,m,m,m,m,m,B.amK),h=A.aZ0(B.eu,B.amk,new A.azA(n,a)),g=A.b([],j)
 if(l)g.push(A.eO(B.a2f,m,B.yy,m))
 g.push(new A.a0T(n.gae2(),new A.cu(n.d,t.f3)))
 g.push(B.c4)
@@ -112390,7 +112390,7 @@ s=s.length
 g.push(new A.wq(new A.awc(k,10,10,1.5,m),j,m,B.at,!1,m,m,B.NI,m,!0,m,0,m,m,s,B.fV,B.a5,m,m,B.u,B.aP,m))
 g.push(B.bG)
 k=A.aSJ()!=null?"  \u2022  "+A.h(A.aSJ()):""
-g.push(A.eu(A.V("S\xfcr\xfcm 0.6.2"+k,m,m,m,A.ct(m,m,A.F(a).cy,m,m,m,m,m,m,m,m,12,m,m,m,m,m,!0,m,m,m,m,m,m,m,m),m,m,m),m,m))
+g.push(A.eu(A.V("S\xfcr\xfcm 0.6.3"+k,m,m,m,A.ct(m,m,A.F(a).cy,m,m,m,m,m,m,m,m,12,m,m,m,m,m,!0,m,m,m,m,m,m,m,m),m,m,m),m,m))
 return A.ff(i,m,A.hZ(g,B.a_x,m,!1),m,h)}}
 A.azp.prototype={
 $0(){return B.SV},
@@ -112566,11 +112566,11 @@ s=A.fo(n,n,n,n,n,n,n,n,B.alN)
 r=t.p
 q=A.b([],r)
 if(m){p=A.aSJ()
-B.c.P(q,A.b([A.eO(A.bV(A.b([A.dR(!1,n,n,n,!0,n,n,n,!0,n,B.a1p,n,n,n,n,n,n,!1,n,n,n,n,B.alV,n,A.V(p==null?"":p,n,n,n,n,n,n,n),n,n),A.dR(!1,n,n,n,!0,n,n,n,!0,n,B.a14,n,n,n,n,n,o.gatr(),!1,n,n,n,n,n,n,B.Tr,n,n),A.dR(!1,n,n,n,!0,n,n,n,!0,n,B.a1h,n,n,n,n,n,new A.aAA(a),!1,n,n,n,n,B.amd,n,B.Tq,n,n),A.dR(!1,n,n,n,!0,n,n,n,!0,n,B.a13,n,n,n,n,n,new A.aAB(a),!1,n,n,n,n,n,n,B.alZ,n,n)],r),B.A,B.q,B.x),n,n,n),B.bG],r))}q.push(A.Ys(n,new A.aAC(o),B.alL,B.Tp,o.f))
+B.c.P(q,A.b([A.eO(A.bV(A.b([A.dR(!1,n,n,n,!0,n,n,n,!0,n,B.a1p,n,n,n,n,n,n,!1,n,n,n,n,B.alV,n,A.V(p==null?"":p,n,n,n,n,n,n,n),n,n),A.dR(!1,n,n,n,!0,n,n,n,!0,n,B.a14,n,n,n,n,n,o.gatr(),!1,n,n,n,n,n,n,B.Tr,n,n),A.dR(!1,n,n,n,!0,n,n,n,!0,n,B.a1h,n,n,n,n,n,new A.aAA(a),!1,n,n,n,n,B.amQ,n,B.Tq,n,n),A.dR(!1,n,n,n,!0,n,n,n,!0,n,B.a13,n,n,n,n,n,new A.aAB(a),!1,n,n,n,n,n,n,B.alZ,n,n)],r),B.A,B.q,B.x),n,n,n),B.bG],r))}q.push(A.Ys(n,new A.aAC(o),B.alL,B.Tp,o.f))
 q.push(B.cB)
 q.push(A.V("Bulut ba\u011flant\u0131s\u0131 (Supabase)",n,n,n,A.F(a).ok.w,n,n,n))
 q.push(B.k7)
-q.push(B.amI)
+q.push(B.amH)
 q.push(B.bG)
 q.push(A.fY(n,B.bc,!1,n,!0,B.u,n,A.hj(),o.d,n,n,n,n,n,2,B.a1C,B.a5,!0,n,!0,!o.f,!1,n,B.b9,n,n,n,n,B.r8,n,n,n,1,n,n,!1,"\u2022",n,n,n,n,n,!1,n,n,!1,n,!0,n,B.br,n,n,n,n,n,n,n,n,n,n,n,n,!0,B.ai,n,B.bO,n,n,n,n))
 q.push(B.bG)
@@ -112578,7 +112578,7 @@ q.push(A.fY(n,B.bc,!1,n,!0,B.u,n,A.hj(),o.e,n,n,n,n,n,2,B.a1D,B.a5,!0,n,!0,!o.f,
 q.push(B.SM)
 q.push(A.rf(B.ja,B.kd,o.r?n:o.gaoq()))
 q.push(B.im)
-q.push(A.eu(A.V("S\xfcr\xfcm 0.6.2",n,n,n,A.ct(n,n,A.F(a).cy,n,n,n,n,n,n,n,n,n,n,n,n,n,n,!0,n,n,n,n,n,n,n,n),n,n,n),n,n))
+q.push(A.eu(A.V("S\xfcr\xfcm 0.6.3",n,n,n,A.ct(n,n,A.F(a).cy,n,n,n,n,n,n,n,n,n,n,n,n,n,n,!0,n,n,n,n,n,n,n,n),n,n,n),n,n))
 return A.ff(s,n,A.hZ(q,B.es,n,!1),n,n)}}
 A.aAt.prototype={
 $0(){return this.a.r=!0},
@@ -112588,7 +112588,7 @@ $0(){return this.a.r=!1},
 $S:0}
 A.aAx.prototype={
 $1(a){var s=null,r=this.a,q=A.fY(s,B.bc,!1,s,!0,B.u,s,A.hj(),r,s,s,s,s,s,2,B.a1B,B.a5,!0,s,!0,s,!1,s,B.b9,s,s,s,s,s,s,s,s,1,s,s,!0,"\u2022",s,s,s,s,s,!1,s,s,!1,s,!0,s,B.br,s,s,s,s,s,s,s,s,s,s,s,s,!0,B.ai,s,B.bO,s,s,s,s)
-return A.Ai(A.b([A.i8(B.ir,s,s,new A.aAv(a),s,s),A.re(B.ama,new A.aAw(a,r),s)],t.p),q,B.Tr)},
+return A.Ai(A.b([A.i8(B.ir,s,s,new A.aAv(a),s,s),A.re(B.am9,new A.aAw(a,r),s)],t.p),q,B.Tr)},
 $S:69}
 A.aAv.prototype={
 $0(){A.bw(this.a,!1).dQ(null)
@@ -112636,7 +112636,7 @@ return A.bV(q,B.d4,B.e5,B.b4)}}
 A.qM.prototype={
 ac(){return new A.a10()}}
 A.a10.prototype={
-J(a){var s=this,r=null,q=new A.aCa(s),p=t.p,o=A.fo(A.b([A.aU6(B.Ab,s.e,new A.aCd(),new A.aCe(s),"S\u0131rala",t.N)],p),r,r,r,r,r,r,r,B.am8),n=A.ail(B.a1o,new A.aCf(s,a),"Yeni cari hesap")
+J(a){var s=this,r=null,q=new A.aCa(s),p=t.p,o=A.fo(A.b([A.aU6(B.Ab,s.e,new A.aCd(),new A.aCe(s),"S\u0131rala",t.N)],p),r,r,r,r,r,r,r,B.am7),n=A.ail(B.a1o,new A.aCf(s,a),"Yeni cari hesap")
 return A.ff(o,r,A.NL("Kod, unvan veya telefon ara",new A.cu(s.d+"|"+s.e+"|"+s.f,t.kK),r,new A.aCg(),A.G5(A.bY(A.b([q.$2("T\xfcm\xfc",""),q.$2("M\xfc\u015fteriler","alici"),q.$2("Tedarik\xe7iler","satici")],p),B.A,B.q,B.x,0),B.zd,!1,B.aT),new A.aCh(s)),r,n)}}
 A.aCa.prototype={
 $2(a,b){var s=null,r=this.a
@@ -112780,7 +112780,7 @@ h=a2.h(0,"vergi_dairesi")
 h=A.hm("Vergi dairesi",h==null?"":B.d.S(J.a4(h)))
 g=a2.h(0,"vergi_no")
 f=this.a
-g=A.eO(new A.aL(B.es,A.bV(A.b([a,B.cB,o,n,j,i,h,A.hm("Vergi no",g==null?"":B.d.S(J.a4(g))),B.c4,A.az4(A.b([A.rf(B.eu,B.amK,new A.aBQ(f,a1,a2)),A.apA(B.uD,B.amP,new A.aBR(f,a1,a2),c)],p),8,8)],p),B.bh,B.q,B.x),c),c,c,B.bm)
+g=A.eO(new A.aL(B.es,A.bV(A.b([a,B.cB,o,n,j,i,h,A.hm("Vergi no",g==null?"":B.d.S(J.a4(g))),B.c4,A.az4(A.b([A.rf(B.eu,B.amJ,new A.aBQ(f,a1,a2)),A.apA(B.uD,B.amO,new A.aBR(f,a1,a2),c)],p),8,8)],p),B.bh,B.q,B.x),c),c,c,B.bm)
 h=f.d
 h===$&&A.a()
 f=A.b([g,B.UA,new A.u9(h,new A.aBS(f),c),new A.aL(B.a_z,A.bY(A.b([f.CA(a1,"Devir",a0.h(0,"devir")),f.CA(a1,"Bor\xe7",r),f.CA(a1,"Alacak",q),f.CA(a1,"Bakiye",A.aE(a0.h(0,"devir"))+r-q)],p),B.A,B.q,B.x,0),c)],p)
@@ -112913,7 +112913,7 @@ s=r==null?s.k2:r
 r=o.h(0,"adet")
 r=A.V(A.h(r==null?0:r)+" fatura",p,p,p,p,p,p,p)
 q=o.h(0,"net")
-return A.k4(p,A.bY(A.b([r,B.ec,B.amx,A.V($.dK().bw(A.aE(q)),p,p,p,B.cc,p,p,p)],t.p),B.A,B.q,B.x,0),B.I,s,p,p,p,p,p,B.tO,p,p,1/0)},
+return A.k4(p,A.bY(A.b([r,B.ec,B.amw,A.V($.dK().bw(A.aE(q)),p,p,p,B.cc,p,p,p)],t.p),B.A,B.q,B.x,0),B.I,s,p,p,p,p,p,B.tO,p,p,1/0)},
 $S:677}
 A.aFO.prototype={
 $2(a,b){return this.a6X(a,b)},
@@ -113030,7 +113030,7 @@ case 10:case 1:return A.w(q,r)
 case 2:return A.v(o.at(-1),r)}})
 return A.x($async$tJ,r)},
 J(a){var s=this,r=null
-return A.ff(A.fo(A.b([A.aU6(r,r,new A.aEI(),s.gaon(),r,t.N)],t.p),r,r,r,r,r,r,r,B.amc),r,new A.kH(new A.aEJ(s),new A.aEK(s),new A.cu(s.d,t.f3),t.EM),r,r)},
+return A.ff(A.fo(A.b([A.aU6(r,r,new A.aEI(),s.gaon(),r,t.N)],t.p),r,r,r,r,r,r,r,B.amb),r,new A.kH(new A.aEJ(s),new A.aEK(s),new A.cu(s.d,t.f3),t.EM),r,r)},
 asj(a,b){var s,r,q,p,o,n,m,l=null,k="aciklama",j="kdv_orani",i=A.ie(b.h(0,"tip")),h=i==null?l:B.e.cD(i)
 if(h==null)h=0
 if(h===2){i=b.h(0,k)
@@ -113576,7 +113576,7 @@ q=r.c
 if(q!=null)n.push(new A.aL(B.a_v,A.V(q,d,d,d,A.ct(d,d,A.F(a1).ax.fy,d,d,d,d,d,d,d,d,d,d,d,d,d,d,!0,d,d,d,d,d,d,d,d),d,d,d),d))
 n.push(B.bG)
 q=e.x
-if(q!=null)n.push(new A.aL(B.z9,A.apA(B.uE,B.amz,new A.aF_(a1,q),A.b_k(d,d,d,d,d,d,d,d,d,B.c0,d,d,d,d,d,d,d,d,d,d)),d))
+if(q!=null)n.push(new A.aL(B.z9,A.apA(B.uE,B.amy,new A.aF_(a1,q),A.b_k(d,d,d,d,d,d,d,d,d,B.c0,d,d,d,d,d,d,d,d,d,d)),d))
 n.push(A.re(B.alT,new A.aF0(r,a,o,l,k,a2,a1,e.y,p),d))
 return new A.aL(new A.aB(16,16,16,s.f.d+16),A.bV(n,B.cz,B.q,B.b4),d)},
 $S:683}
@@ -113780,7 +113780,7 @@ case 6:case 1:return A.w(q,r)
 case 2:return A.v(o.at(-1),r)}})
 return A.x($async$wY,r)},
 J(a){var s=this,r=null,q="sb_url",p="https://xtwfzudijiphebrmjgig.supabase.co",o="sb_anahtar",n=u.n,m=A.F(a).ax,l=A.ey(B.A0,m.b,r,64),k=A.F(a).ok.f,j=t.p
-k=A.b([l,B.c4,A.V("Ticari Mobil",r,r,r,k==null?r:k.a1E(B.b1),B.de,r,r),B.k7,B.amr,B.agj],j)
+k=A.b([l,B.c4,A.V("Ticari Mobil",r,r,r,k==null?r:k.a1E(B.b1),B.de,r,r),B.k7,B.amq,B.agj],j)
 if((A.dv(q).length!==0?A.dv(q):p).length!==0)l=(A.dv(o).length!==0?A.dv(o):n).length!==0
 else l=!1
 if(!l)k.push(A.eO(B.abU,r,B.yy,r))
@@ -113798,7 +113798,7 @@ l=l?r:s.gajw()
 j=A.aZ_(r,r,B.zb,r)
 k.push(A.re(s.r?B.agi:B.alP,l,j))
 k.push(B.bG)
-k.push(A.aUt(B.A7,B.amt,new A.aGK(a)))
+k.push(A.aUt(B.A7,B.ams,new A.aGK(a)))
 return A.ff(r,r,A.lE(!0,A.eu(A.G5(new A.dh(B.V0,new A.AO(A.bV(k,B.cz,B.q,B.x),r),r),B.zg,!1,B.at),r,r),!0,B.af,!0,!0),r,r)}}
 A.aGC.prototype={
 $0(){return this.a.w="Kullan\u0131c\u0131 ad\u0131 ve \u015fifreyi girin."},
@@ -114126,11 +114126,11 @@ B8(a,b){return this.I5(a,b,!1,!1)},
 J(a){var s,r,q,p,o,n,m,l,k,j,i,h=this,g=null,f=h.as,e=B.c.ga7(f),d=A.fo(g,g,g,g,g,g,g,g,A.V(h.a.c==null?"Yeni \xfcr\xfcn":"\xdcr\xfcn kart\u0131",g,g,g,g,g,g,g))
 if(h.ax)f=B.hh
 else{s=t.p
-r=A.b([A.bY(A.b([A.cp(h.B9(h.d,"\xdcr\xfcn kodu *",!0),2),B.dR,A.cp(h.tr(h.x,"KDV %",!0),1)],s),B.A,B.q,B.x,0),B.dS,h.B8(h.e,"\xdcr\xfcn ad\u0131 *"),B.dS,A.bY(A.b([A.cp(h.B9(h.f,"Grup kodu",!0),1),B.dR,A.cp(h.B9(h.r,"\xd6zel kod",!0),1)],s),B.A,B.q,B.x,0),B.dS,A.bY(A.b([A.cp(h.B8(h.w,"\xdcretici kodu"),1),B.dR,A.cp(h.tr(h.y,"Asgari stok ("+B.d.S(e.a.a.a).toUpperCase()+")",!0),1)],s),B.A,B.q,B.x,0),A.Ys(B.af,new A.aP9(h),g,B.alH,h.Q),B.cB,A.bY(A.b([A.V("Birimler ve barkodlar",g,g,g,A.F(a).ok.w,g,g,g),B.ec,A.aUt(B.eu,B.amh,new A.aPa(h))],s),B.A,B.q,B.x,0),B.am6,B.c4],s)
+r=A.b([A.bY(A.b([A.cp(h.B9(h.d,"\xdcr\xfcn kodu *",!0),2),B.dR,A.cp(h.tr(h.x,"KDV %",!0),1)],s),B.A,B.q,B.x,0),B.dS,h.B8(h.e,"\xdcr\xfcn ad\u0131 *"),B.dS,A.bY(A.b([A.cp(h.B9(h.f,"Grup kodu",!0),1),B.dR,A.cp(h.B9(h.r,"\xd6zel kod",!0),1)],s),B.A,B.q,B.x,0),B.dS,A.bY(A.b([A.cp(h.B8(h.w,"\xdcretici kodu"),1),B.dR,A.cp(h.tr(h.y,"Asgari stok ("+B.d.S(e.a.a.a).toUpperCase()+")",!0),1)],s),B.A,B.q,B.x,0),A.Ys(B.af,new A.aP9(h),g,B.alH,h.Q),B.cB,A.bY(A.b([A.V("Birimler ve barkodlar",g,g,g,A.F(a).ok.w,g,g,g),B.ec,A.aUt(B.eu,B.amf,new A.aPa(h))],s),B.A,B.q,B.x,0),B.am5,B.c4],s)
 for(q=0;q<f.length;++q)r.push(h.aeL(q))
 r.push(B.cB)
 r.push(A.V("Fiyatlar",g,g,g,A.F(a).ok.w,g,g,g))
-r.push(B.am0)
+r.push(B.am_)
 r.push(B.c4)
 for(p=f.length,o=0;o<f.length;f.length===p||(0,A.E)(f),++o){n=f[o]
 m=A.V(B.d.S(n.a.a.a).toUpperCase(),g,g,g,B.cc,g,g,g)
@@ -114153,7 +114153,7 @@ if(c){c=A.du(m.tr(j.b,"Adet",!0),l,90)
 s=m.K2(j)
 r=A.b([],t.FG)
 for(q=h.length,p=t.b7,o=0;o<h.length;h.length===q||(0,A.E)(h),++o){n=h[o]
-r.push(new A.hQ(n,A.V(n,l,l,l,l,l,l,l),B.cZ,l,p))}c=A.bY(A.b([B.am7,c,B.dR,A.cp(A.Rt(B.a1E,!0,!1,r,new A.aOW(m,j),s,t.N),1)],e),B.A,B.q,B.x,0)
+r.push(new A.hQ(n,A.V(n,l,l,l,l,l,l,l),B.cZ,l,p))}c=A.bY(A.b([B.am6,c,B.dR,A.cp(A.Rt(B.a1E,!0,!1,r,new A.aOW(m,j),s,t.N),1)],e),B.A,B.q,B.x,0)
 s=g==null
 k=s?"Miktar\u0131 girin":"1 "+B.d.S(f.a.a).toUpperCase()+" = "+$.hG().bw(A.aE(g))+" "+B.d.S(B.c.ga7(k).a.a.a).toUpperCase()
 B.c.P(d,A.b([B.c4,c,B.k7,A.V(k,l,l,l,A.ct(l,l,s?B.c0:B.kF,l,l,l,l,l,l,l,l,l,l,l,B.uv,l,l,!0,l,l,l,l,l,l,l,l),l,l,l)],e))}d.push(B.c4)
@@ -114365,7 +114365,7 @@ $0(){return this.a.f=this.b},
 $S:0}
 A.aS9.prototype={
 $1(a){var s=null,r=t.p,q=A.bV(A.b([A.fY(s,B.bc,!1,s,!0,B.u,s,A.hj(),this.a,s,s,s,s,s,2,B.a1z,B.a5,!0,s,!0,s,!1,s,B.b9,s,s,s,s,s,s,s,s,1,s,s,!1,"\u2022",s,s,s,s,s,!1,s,s,!1,s,!0,s,B.br,s,s,s,s,s,s,s,s,s,s,s,s,!0,B.ai,s,B.bO,s,s,s,s),A.fY(s,B.bc,!1,s,!0,B.u,s,A.hj(),this.b,s,s,s,s,s,2,B.a1w,B.a5,!0,s,!0,s,!1,s,B.b9,s,s,s,s,s,s,s,s,1,s,s,!1,"\u2022",s,s,s,s,s,!1,s,s,!1,s,!0,s,B.br,s,s,s,s,s,s,s,s,s,s,s,s,!0,B.ai,s,B.bO,s,s,s,s)],r),B.A,B.q,B.b4)
-return A.Ai(A.b([A.i8(B.ir,s,s,new A.aS7(a),s,s),A.re(B.amp,new A.aS8(a),s)],r),q,B.amq)},
+return A.Ai(A.b([A.i8(B.ir,s,s,new A.aS7(a),s,s),A.re(B.amo,new A.aS8(a),s)],r),q,B.amp)},
 $S:69}
 A.aS7.prototype={
 $0(){A.bw(this.a,!1).dQ(!1)
@@ -114554,7 +114554,7 @@ $1(a){},
 $S:29}
 A.aI9.prototype={
 $1(a){var s=null
-return A.Ai(A.b([A.i8(B.ir,s,s,new A.aI7(a),s,s),A.re(B.rd,new A.aI8(a),s)],t.p),B.amo,B.To)},
+return A.Ai(A.b([A.i8(B.ir,s,s,new A.aI7(a),s,s),A.re(B.rd,new A.aI8(a),s)],t.p),B.amn,B.To)},
 $S:69}
 A.aI7.prototype={
 $0(){A.bw(this.a,!1).dQ(!1)
@@ -114625,7 +114625,7 @@ $S:0}
 A.rK.prototype={
 ac(){return new A.a3I()}}
 A.a3I.prototype={
-J(a){var s=this,r=null,q=A.fo(A.b([A.hs(r,r,r,B.a1d,r,r,new A.aIv(s,a),r,r,r,"Yeni kasa tan\u0131mla")],t.p),r,r,r,r,r,r,r,B.amJ),p=A.aZ0(B.eu,B.amb,new A.aIw(s,a))
+J(a){var s=this,r=null,q=A.fo(A.b([A.hs(r,r,r,B.a1d,r,r,new A.aIv(s,a),r,r,r,"Yeni kasa tan\u0131mla")],t.p),r,r,r,r,r,r,r,B.amI),p=A.aZ0(B.eu,B.ama,new A.aIw(s,a))
 return A.ff(q,r,new A.kH(new A.aIx(),new A.aIy(s),new A.cu(s.d,t.f3),t.EM),r,p)}}
 A.aIv.prototype={
 $0(){var s=0,r=A.y(t.H),q=this,p
@@ -114871,7 +114871,7 @@ this.b2()
 s=new A.bd(Date.now(),0,!1)
 r=A.ba(A.aA(s),A.aM(s),A.bp(s),0,0,0,0)
 this.d=new A.fL(A.ba(A.aA(r),A.aM(r),1,0,0,0,0),r,t.bz)},
-J(a){var s=this,r=null,q=A.fo(r,r,r,r,r,r,r,r,B.amQ),p=s.d
+J(a){var s=this,r=null,q=A.fo(r,r,r,r,r,r,r,r,B.amP),p=s.d
 p===$&&A.a()
 return A.ff(q,r,A.bV(A.b([new A.u9(p,new A.aKU(s),r),A.cp(new A.kH(new A.aKV(s),new A.aKW(s),new A.cu(p,t.nu),t.EM),1)],t.p),B.A,B.q,B.x),r,r)},
 oC(a){var s
@@ -114893,10 +114893,10 @@ b0=A.aE(b2.h(0,a0))
 s=t.p
 n=A.bY(A.b([c.Bf(b1,"Net sat\u0131\u015f",b2.h(0,a),B.dL,B.a0T),c.Bf(b1,"Net al\u0131\u015f",b2.h(0,a0),B.i2,B.a0R)],s),B.A,B.q,B.x,0)
 m=A.bY(A.b([c.Bf(b1,"Kasa giri\u015f",a7.h(0,"giris"),B.vo,B.uC),c.Bf(b1,"Kasa \xe7\u0131k\u0131\u015f",a7.h(0,"cikis"),B.c0,B.uz)],s),B.A,B.q,B.x,0)
-b0=A.eO(new A.aL(B.bm,A.bV(A.b([c.Cd("Perakende sat\u0131\u015f",a1),c.Cd("Toptan sat\u0131\u015f",a2),c.Cd("Hizmet sat\u0131\u015f\u0131",a3),c.Kd("Sat\u0131\u015f iadeleri",a4,!0),B.cB,c.Cd("Sat\u0131nalma",a5),c.Kd("Sat\u0131nalma iadeleri",a6,!0),B.cB,A.bY(A.b([B.amO,B.ec,A.b0M(a9-b0,b)],s),B.A,B.q,B.x,0)],s),B.A,B.q,B.x),b),b,b,b)
+b0=A.eO(new A.aL(B.bm,A.bV(A.b([c.Cd("Perakende sat\u0131\u015f",a1),c.Cd("Toptan sat\u0131\u015f",a2),c.Cd("Hizmet sat\u0131\u015f\u0131",a3),c.Kd("Sat\u0131\u015f iadeleri",a4,!0),B.cB,c.Cd("Sat\u0131nalma",a5),c.Kd("Sat\u0131nalma iadeleri",a6,!0),B.cB,A.bY(A.b([B.amN,B.ec,A.b0M(a9-b0,b)],s),B.A,B.q,B.x,0)],s),B.A,B.q,B.x),b),b,b,b)
 a9=a8.h(0,"alacak")
 l=$.dK()
-a9=A.b([n,m,b0,A.eO(new A.aL(B.bm,A.bV(A.b([B.amk,B.wj,A.bY(A.b([B.a_S,A.V(l.bw(A.aE(a9)),b,b,b,A.ct(b,b,B.cy,b,b,b,b,b,b,b,b,b,b,b,B.b1,b,b,!0,b,b,b,b,b,b,b,b),b,b,b)],s),B.A,B.q,B.x,0),A.bY(A.b([B.a_T,A.V(l.bw(A.aE(a8.h(0,"borc"))),b,b,b,A.ct(b,b,B.hk,b,b,b,b,b,b,b,b,b,b,b,B.b1,b,b,!0,b,b,b,b,b,b,b,b),b,b,b)],s),B.A,B.q,B.x,0)],s),B.bh,B.q,B.x),b),b,b,b)],s)
+a9=A.b([n,m,b0,A.eO(new A.aL(B.bm,A.bV(A.b([B.amj,B.wj,A.bY(A.b([B.a_S,A.V(l.bw(A.aE(a9)),b,b,b,A.ct(b,b,B.cy,b,b,b,b,b,b,b,b,b,b,b,B.b1,b,b,!0,b,b,b,b,b,b,b,b),b,b,b)],s),B.A,B.q,B.x,0),A.bY(A.b([B.a_T,A.V(l.bw(A.aE(a8.h(0,"borc"))),b,b,b,A.ct(b,b,B.hk,b,b,b,b,b,b,b,b,b,b,b,B.b1,b,b,!0,b,b,b,b,b,b,b,b),b,b,b)],s),B.A,B.q,B.x,0)],s),B.bh,B.q,B.x),b),b,b,b)],s)
 if(!r.gah(r))B.c.P(a9,A.b([B.Uy,A.eO(new A.aL(B.bm,new A.a39(r,b),b),b,b,b)],s))
 if(!q.gah(q)){b0=A.b([],s)
 for(n=q.a,m=J.br(n),k=q.$ti.y[1],j=0;j<m.gG(n);j=i){i=j+1
@@ -115104,14 +115104,14 @@ case 7:case 1:return A.w(q,r)
 case 2:return A.v(o.at(-1),r)}})
 return A.x($async$tq,r)},
 J(a){var s,r,q,p,o=this,n=null,m=A.fo(n,n,n,n,n,n,n,n,B.Tq),l=o.e,k=t.p
-l=A.b([B.am_,B.eb,A.apA(B.a1k,A.V(l==null?"Dosya se\xe7":l,n,n,n,n,n,n,n),o.gasN(),n)],k)
+l=A.b([B.amg,B.eb,A.apA(B.a1k,A.V(l==null?"Dosya se\xe7":l,n,n,n,n,n,n,n),o.gasN(),n)],k)
 if(o.d!=null){s=A.b([A.V("Dosyada: "+o.xw("urunler")+" \xfcr\xfcn, "+o.xw("cariler")+" cari, "+o.xw("kasalar")+" kasa, "+o.xw("stoklar")+" stok miktar\u0131, "+o.xw("ambarlar")+" ambar",n,n,n,n,n,n,n)],k)
 if(o.d.h(0,"firma")!=null)s.push(A.V("Logo firma: "+A.h(o.d.h(0,"firma")),n,n,n,n,n,n,n))
 s=A.eO(new A.aL(B.bm,A.bV(s,B.bh,B.q,B.x),n),n,n,n)
 r=A.v5(o.f)
 q=o.r
 p=q?n:o.gaeq()
-s=A.b([B.eb,s,B.bG,new A.pp("A\xe7\u0131l\u0131\u015f tarihi (bakiyeler bu tarihle yaz\u0131l\u0131r)",r,B.uy,new A.aIV(o,a),n),B.eb,A.rf(q?B.SL:B.a1b,B.amm,p)],k)
+s=A.b([B.eb,s,B.bG,new A.pp("A\xe7\u0131l\u0131\u015f tarihi (bakiyeler bu tarihle yaz\u0131l\u0131r)",r,B.uy,new A.aIV(o,a),n),B.eb,A.rf(q?B.SL:B.a1b,B.aml,p)],k)
 r=o.x
 if(r!=null)B.c.P(s,A.b([B.c4,A.V(r,n,n,n,n,B.de,n,n)],k))
 B.c.P(l,s)}s=o.w
@@ -115128,7 +115128,7 @@ if(s!=null)r.f=s},
 $S:0}
 A.aIN.prototype={
 $1(a){var s=null
-return A.Ai(A.b([A.i8(B.ir,s,s,new A.aIL(a),s,s),A.re(B.amC,new A.aIM(a),s)],t.p),B.amG,B.amn)},
+return A.Ai(A.b([A.i8(B.ir,s,s,new A.aIL(a),s,s),A.re(B.amB,new A.aIM(a),s)],t.p),B.amF,B.amm)},
 $S:69}
 A.aIL.prototype={
 $0(){A.bw(this.a,!1).dQ(!1)
@@ -115181,7 +115181,7 @@ $0(){return this.a.f=this.b},
 $S:0}
 A.aQR.prototype={
 $1(a){var s=null
-return A.ff(A.fo(s,s,s,s,s,s,s,s,B.amB),s,A.NL("Kod, unvan veya telefon ara",s,s,new A.aQP(),s,new A.aQQ(this.a)),s,s)},
+return A.ff(A.fo(s,s,s,s,s,s,s,s,B.amA),s,A.NL("Kod, unvan veya telefon ara",s,s,new A.aQP(),s,new A.aQQ(this.a)),s,s)},
 $S:274}
 A.aQQ.prototype={
 $2(a,b){return this.a7_(a,b)},
@@ -115215,7 +115215,7 @@ return null},
 $S:0}
 A.aRQ.prototype={
 $1(a){var s=null
-return A.ff(A.fo(s,s,s,s,s,s,s,s,B.amD),s,A.NL("Kod, ad veya barkod ara",s,s,new A.aRO(),s,new A.aRP()),s,s)},
+return A.ff(A.fo(s,s,s,s,s,s,s,s,B.amC),s,A.NL("Kod, ad veya barkod ara",s,s,new A.aRO(),s,new A.aRP()),s,s)},
 $S:274}
 A.aRP.prototype={
 $2(a,b){return this.a70(a,b)},
@@ -115258,7 +115258,7 @@ return A.kh(!1,o,!0,A.aTE(o,A.V(r?"":s,1,B.al,o,o,o,o,o),n,!1,q,!1,!1,o,o),o,!0,
 A.u5.prototype={
 ac(){return new A.a7k()}}
 A.a7k.prototype={
-J(a){var s=this,r=null,q=A.fo(A.b([A.aU6(B.Ab,s.d,new A.aNm(),new A.aNn(s),"S\u0131rala",t.N)],t.p),r,r,r,r,r,r,r,B.am3),p=A.ail(B.eu,new A.aNo(s,a),"Yeni \xfcr\xfcn")
+J(a){var s=this,r=null,q=A.fo(A.b([A.aU6(B.Ab,s.d,new A.aNm(),new A.aNn(s),"S\u0131rala",t.N)],t.p),r,r,r,r,r,r,r,B.am2),p=A.ail(B.eu,new A.aNo(s,a),"Yeni \xfcr\xfcn")
 return A.ff(q,r,A.NL("Kod, ad veya barkod ara",new A.cu(s.d+s.e,t.kK),r,new A.aNp(),r,new A.aNq(s)),r,p)}}
 A.aNn.prototype={
 $1(a){var s=this.a
@@ -115410,7 +115410,7 @@ h=J.c(k.h(0,"tip"),1)?"Al\u0131\u015f":"Sat\u0131\u015f"
 g=k.h(0,"kod")
 g=g==null?"":B.d.S(J.a4(g))
 g=A.V(h+"  "+g,d,d,d,d,d,d,d)
-h=J.c(k.h(0,"kdv_dahil"),1)?B.amv:d
+h=J.c(k.h(0,"kdv_dahil"),1)?B.amu:d
 k=k.h(0,"fiyat")
 a1.push(A.dR(!1,d,!0,d,!0,d,d,d,!0,d,i,d,d,d,d,d,d,!1,d,d,d,d,h,d,g,A.V($.dK().bw(A.aE(k)),d,d,d,B.cc,d,d,d),d))}B.c.P(a0,a1)}if(!r.gah(r)){a1=A.b([B.Ur],j)
 for(s=r.$ti,l=new A.aT(r,r.gG(0),s.i("aT<aF.E>")),s=s.i("aF.E");l.t();){k=l.d
@@ -119830,10 +119830,10 @@ B.un=new A.ra(!1,!1,!1,!0)
 B.zn=new A.rb(!1,!1,!1,!1)
 B.zo=new A.rb(!1,!1,!1,!0)
 B.ft=new A.RR(0,"tight")
-B.amM=new A.aQ("M\xfc\u015fterilerden alacak",null,null,null,null,null,null,null,null,null)
-B.a_S=new A.mv(1,B.ft,B.amM,null)
-B.amN=new A.aQ("Tedarik\xe7ilere bor\xe7",null,null,null,null,null,null,null,null,null)
-B.a_T=new A.mv(1,B.ft,B.amN,null)
+B.amL=new A.aQ("M\xfc\u015fterilerden alacak",null,null,null,null,null,null,null,null,null)
+B.a_S=new A.mv(1,B.ft,B.amL,null)
+B.amM=new A.aQ("Tedarik\xe7ilere bor\xe7",null,null,null,null,null,null,null,null,null)
+B.a_T=new A.mv(1,B.ft,B.amM,null)
 B.a_U=new A.Cy(null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.l3=new A.mx(!1,!1,!1,!1)
 B.l4=new A.mx(!1,!1,!1,!0)
@@ -120552,8 +120552,8 @@ B.n0=s(["\u17a2\u17b6\u1791\u17b7\u178f\u17d2\u1799","\u1785\u1793\u17d2\u1791",
 B.n1=s(["\u0b9c\u0ba9\u0bb5\u0bb0\u0bbf","\u0baa\u0bbf\u0baa\u0bcd\u0bb0\u0bb5\u0bb0\u0bbf","\u0bae\u0bbe\u0bb0\u0bcd\u0b9a\u0bcd","\u0b8f\u0baa\u0bcd\u0bb0\u0bb2\u0bcd","\u0bae\u0bc7","\u0b9c\u0bc2\u0ba9\u0bcd","\u0b9c\u0bc2\u0bb2\u0bc8","\u0b86\u0b95\u0bb8\u0bcd\u0b9f\u0bcd","\u0b9a\u0bc6\u0baa\u0bcd\u0b9f\u0bae\u0bcd\u0baa\u0bb0\u0bcd","\u0b85\u0b95\u0bcd\u0b9f\u0bcb\u0baa\u0bb0\u0bcd","\u0ba8\u0bb5\u0bae\u0bcd\u0baa\u0bb0\u0bcd","\u0b9f\u0bbf\u0b9a\u0bae\u0bcd\u0baa\u0bb0\u0bcd"],t.s)
 B.D1=s(["\u0434\u0430 \u043d.\u044d.","\u043d.\u044d."],t.s)
 B.D2=s(["\xeenainte de Hristos","dup\u0103 Hristos"],t.s)
-B.ams=new A.aQ("D\xfczenle",null,null,null,null,null,null,null,null,null)
-B.a2e=new A.lp(B.uD,B.ams,null,null,null,null,null,null,null,null,!0,null,null,null,!1,null,null,!1,null,null,null,null,null,null,null,!0,null,null)
+B.amr=new A.aQ("D\xfczenle",null,null,null,null,null,null,null,null,null)
+B.a2e=new A.lp(B.uD,B.amr,null,null,null,null,null,null,null,null,!0,null,null,null,!1,null,null,!1,null,null,null,null,null,null,null,!0,null,null)
 B.acK=new A.iL("duzenle",B.a2e,null,t.wI)
 B.a0r=new A.be(57569,"MaterialIcons",!1)
 B.a1q=new A.cq(B.a0r,null,null,null,null)
@@ -120935,14 +120935,14 @@ B.oo=s(["duminic\u0103","luni","mar\u021bi","miercuri","joi","vineri","s\xe2mb\u
 B.op=s(["O","\u015e","M","N","M","H","T","A","E","E","K","A"],t.s)
 B.a4U=s(["jan","feb","mar","apr","may","jun","jul","aug","sep","okt","nov","dec"],t.s)
 B.oq=s(["\u044f\u043d\u0443","\u0444\u0435\u0432","\u043c\u0430\u0440\u0442","\u0430\u043f\u0440","\u043c\u0430\u0439","\u044e\u043d\u0438","\u044e\u043b\u0438","\u0430\u0432\u0433","\u0441\u0435\u043f","\u043e\u043a\u0442","\u043d\u043e\u0435","\u0434\u0435\u043a"],t.s)
-B.am1=new A.aQ("Koda g\xf6re",null,null,null,null,null,null,null,null,null)
-B.Rt=new A.iL("kod",B.am1,null,t.wI)
+B.am0=new A.aQ("Koda g\xf6re",null,null,null,null,null,null,null,null,null)
+B.Rt=new A.iL("kod",B.am0,null,t.wI)
 B.alR=new A.aQ("Unvana g\xf6re",null,null,null,null,null,null,null,null,null)
 B.acL=new A.iL("ad",B.alR,null,t.wI)
 B.alX=new A.aQ("En \xe7ok bor\xe7lu \xf6nce",null,null,null,null,null,null,null,null,null)
 B.acM=new A.iL("bakiye",B.alX,null,t.wI)
-B.am2=new A.aQ("En \xe7ok alacakl\u0131 \xf6nce",null,null,null,null,null,null,null,null,null)
-B.acJ=new A.iL("bakiye_az",B.am2,null,t.wI)
+B.am1=new A.aQ("En \xe7ok alacakl\u0131 \xf6nce",null,null,null,null,null,null,null,null,null)
+B.acJ=new A.iL("bakiye_az",B.am1,null,t.wI)
 B.a4V=s([B.Rt,B.acL,B.acM,B.acJ],t.Do)
 B.F3=s(["EEEE, d MMMM y","d MMMM y","d MMM y","d/M/y"],t.s)
 B.F4=s(["\u03c0.\u03bc.","\u03bc.\u03bc."],t.s)
@@ -120959,12 +120959,12 @@ B.cn=s(["ene","feb","mar","abr","may","jun","jul","ago","sept","oct","nov","dic"
 B.F8=s(["\u0a08. \u0a2a\u0a42.","\u0a38\u0a70\u0a28"],t.s)
 B.os=s(["\u0908\u0938\u093e \u092a\u0942\u0930\u094d\u0935","\u0938\u0928\u094d"],t.s)
 B.F9=s(["\u043f\u0440.\u0425\u0440.","\u0441\u043b.\u0425\u0440."],t.s)
-B.am4=new A.aQ("M\xfc\u015fteri",null,null,null,null,null,null,null,null,null)
-B.VH=new A.l_(1,B.am4,t.lM)
-B.amg=new A.aQ("Tedarik\xe7i",null,null,null,null,null,null,null,null,null)
-B.VG=new A.l_(2,B.amg,t.lM)
-B.amA=new A.aQ("\u0130kisi de",null,null,null,null,null,null,null,null,null)
-B.VF=new A.l_(3,B.amA,t.lM)
+B.am3=new A.aQ("M\xfc\u015fteri",null,null,null,null,null,null,null,null,null)
+B.VH=new A.l_(1,B.am3,t.lM)
+B.ame=new A.aQ("Tedarik\xe7i",null,null,null,null,null,null,null,null,null)
+B.VG=new A.l_(2,B.ame,t.lM)
+B.amz=new A.aQ("\u0130kisi de",null,null,null,null,null,null,null,null,null)
+B.VF=new A.l_(3,B.amz,t.lM)
 B.a4Z=s([B.VH,B.VG,B.VF],A.az("I<l_<m>>"))
 B.ou=s(["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"],t.s)
 B.ot=s(["\u10d8","\u10d7","\u10db","\u10d0","\u10db","\u10d8","\u10d8","\u10d0","\u10e1","\u10dd","\u10dc","\u10d3"],t.s)
@@ -121408,10 +121408,10 @@ B.qd=s(["\u1798","\u1780","\u1798","\u1798","\u17a7","\u1798","\u1780","\u179f",
 B.qe=s(["jaan","veebr","m\xe4rts","apr","mai","juuni","juuli","aug","sept","okt","nov","dets"],t.s)
 B.I_=s(["\u043f\u0440\u0435 \u043d\u043e\u0432\u0435 \u0435\u0440\u0435","\u043d\u043e\u0432\u0435 \u0435\u0440\u0435"],t.s)
 B.I0=s(["\u043f\u0440. \u043d. \u0435.","\u043d. \u0435."],t.s)
-B.amw=new A.aQ("Ada g\xf6re",null,null,null,null,null,null,null,null,null)
-B.acN=new A.iL("ad",B.amw,null,t.wI)
-B.amE=new A.aQ("Miktara g\xf6re (\xe7oktan aza)",null,null,null,null,null,null,null,null,null)
-B.acH=new A.iL("miktar",B.amE,null,t.wI)
+B.amv=new A.aQ("Ada g\xf6re",null,null,null,null,null,null,null,null,null)
+B.acN=new A.iL("ad",B.amv,null,t.wI)
+B.amD=new A.aQ("Miktara g\xf6re (\xe7oktan aza)",null,null,null,null,null,null,null,null,null)
+B.acH=new A.iL("miktar",B.amD,null,t.wI)
 B.a6g=s([B.Rt,B.acN,B.acH],t.Do)
 B.a6h=s([0.015176349177441876,0.045529047532325624,0.07588174588720938,0.10623444424209313,0.13658714259697685,0.16693984095186062,0.19729253930674434,0.2276452376616281,0.2579979360165119,0.28835063437139563,0.3188300904430532,0.350925934958123,0.3848314933096426,0.42057480301049466,0.458183274052838,0.4976837250274023,0.5391024159806381,0.5824650784040898,0.6277969426914107,0.6751227633498623,0.7244668422128921,0.775853049866786,0.829304845476233,0.8848452951698498,0.942497089126609,1.0022825574869039,1.0642236851973577,1.1283421258858297,1.1946592148522128,1.2631959812511864,1.3339731595349034,1.407011200216447,1.4823302800086415,1.5599503113873272,1.6398909516233677,1.7221716113234105,1.8068114625156377,1.8938294463134073,1.9832442801866852,2.075074464868551,2.1693382909216234,2.2660538449872063,2.36523901573795,2.4669114995532007,2.5710888059345764,2.6777882626779785,2.7870270208169257,2.898822059350997,3.0131901897720907,3.1301480604002863,3.2497121605402226,3.3718988244681087,3.4967242352587946,3.624204428461639,3.754355295633311,3.887192587735158,4.022731918402185,4.160988767090289,4.301978482107941,4.445716283538092,4.592217266055746,4.741496401646282,4.893568542229298,5.048448422192488,5.20615066083972,5.3666897647573375,5.5300801301023865,5.696336044816294,5.865471690767354,6.037501145825082,6.212438385869475,6.390297286737924,6.571091626112461,6.7548350853498045,6.941541251256611,7.131223617812143,7.323895587840543,7.5195704746346665,7.7182615035334345,7.919981813454504,8.124744458384042,8.332562408825165,8.543448553206703,8.757415699253682,8.974476575321063,9.194643831691977,9.417930041841839,9.644347703669503,9.873909240696694,10.106627003236781,10.342513269534024,10.58158024687427,10.8238400726681,11.069304815507364,11.317986476196008,11.569896988756009,11.825048221409341,12.083451977536606,12.345119996613247,12.610063955123938,12.878295467455942,13.149826086772048,13.42466730586372,13.702830557985108,13.984327217668513,14.269168601521828,14.55736596900856,14.848930523210871,15.143873411576273,15.44220572664832,15.743938506781891,16.04908273684337,16.35764934889634,16.66964922287304,16.985093187232053,17.30399201960269,17.62635644741625,17.95219714852476,18.281524751807332,18.614349837764564,18.95068293910138,19.290534541298456,19.633915083172692,19.98083495742689,20.331304511189067,20.685334046541502,21.042933821039977,21.404114048223256,21.76888489811322,22.137256497705877,22.50923893145328,22.884842241736916,23.264076429332462,23.6469514538663,24.033477234264016,24.42366364919083,24.817520537484558,25.21505769858089,25.61628489293138,26.021211842414342,26.429848230738664,26.842203703840827,27.258287870275353,27.678110301598522,28.10168053274597,28.529008062403893,28.96010235337422,29.39497283293396,29.83362889318845,30.276079891419332,30.722335150426627,31.172403958865512,31.62629557157785,32.08401920991837,32.54558406207592,33.010999283389665,33.4802739966603,33.953417292456834,34.430438229418264,34.911345834551085,35.39614910352207,35.88485700094671,36.37747846067349,36.87402238606382,37.37449765026789,37.87891309649659,38.38727753828926,38.89959975977785,39.41588851594697,39.93615253289054,40.460400508064545,40.98864111053629,41.520882981230194,42.05713473317016,42.597404951718396,43.141702194811224,43.6900349931913,44.24241185063697,44.798841244188324,45.35933162437017,45.92389141541209,46.49252901546552,47.065252796817916,47.64207110610409,48.22299226451468,48.808024568002054,49.3971762874833,49.9904556690408,50.587870934119984,51.189430279724725,51.79514187861014,52.40501387947288,53.0190544071392,53.637271562750364,54.259673423945976,54.88626804504493,55.517063457223934,56.15206766869424,56.79128866487574,57.43473440856916,58.08241284012621,58.734331877617365,59.39049941699807,60.05092333227251,60.715611475655585,61.38457167773311,62.057811747619894,62.7353394731159,63.417162620860914,64.10328893648692,64.79372614476921,65.48848194977529,66.18756403501224,66.89098006357258,67.59873767827808,68.31084450182222,69.02730813691093,69.74813616640164,70.47333615344107,71.20291564160104,71.93688215501312,72.67524319850172,73.41800625771542,74.16517879925733,74.9167682708136,75.67278210128072,76.43322770089146,77.1981124613393,77.96744375590167,78.74122893956174,79.51947534912904,80.30219030335869,81.08938110306934,81.88105503125999,82.67721935322541,83.4778813166706,84.28304815182372,85.09272707154808,85.90692527145302,86.72564993000343,87.54890820862819,88.3767072518277,89.2090541872801,90.04595612594655,90.88742016217518,91.73345337380438,92.58406282226491,93.43925555268066,94.29903859396902,95.16341895893969,96.03240364439274,96.9059996312159,97.78421388448044,98.6670533535366,99.55452497210776],t.n)
 B.qf=s(["Domh","Luan","M\xe1irt","C\xe9ad","D\xe9ar","Aoine","Sath"],t.s)
@@ -122798,8 +122798,8 @@ B.abO=new A.VD(1,"end")
 B.abP=new A.VE(0,"nearestOverlay")
 B.abQ=new A.VE(1,"rootOverlay")
 B.abR=new A.aL(B.es,B.hh,null)
-B.amf=new A.aQ('Hen\xfcz sat\u0131r yok. "\xdcr\xfcn ekle" ile ekleyin.',null,null,null,null,null,null,null,null,null)
-B.abS=new A.aL(B.es,B.amf,null)
+B.amd=new A.aQ('Hen\xfcz sat\u0131r yok. "\xdcr\xfcn ekle" ile ekleyin.',null,null,null,null,null,null,null,null,null)
+B.abS=new A.aL(B.es,B.amd,null)
 B.aiB=new A.t(!0,null,null,null,null,null,18,B.b1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.alJ=new A.aQ("Yeni i\u015flem",null,B.aiB,null,null,null,null,null,null,null)
 B.abT=new A.aL(B.bm,B.alJ,null)
@@ -123168,24 +123168,24 @@ B.agu=new A.lI(3,"hide")
 B.ask=new A.lI(4,"remove")
 B.agv=new A.lI(5,"timeout")
 B.agw=new A.xP(null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.ame=new A.aQ("Cari kodu ve unvan zorunlu",null,null,null,null,null,null,null,null,null)
-B.agx=new A.fy(B.ame,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
-B.amy=new A.aQ("Kaydedildi.",null,null,null,null,null,null,null,null,null)
-B.agy=new A.fy(B.amy,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
+B.amc=new A.aQ("Cari kodu ve unvan zorunlu",null,null,null,null,null,null,null,null,null)
+B.agx=new A.fy(B.amc,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
+B.amx=new A.aQ("Kaydedildi.",null,null,null,null,null,null,null,null,null)
+B.agy=new A.fy(B.amx,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
 B.alY=new A.aQ("Fatura kaydedildi.",null,null,null,null,null,null,null,null,null)
 B.agz=new A.fy(B.alY,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
-B.am5=new A.aQ("\xdcr\xfcn kaydedildi.",null,null,null,null,null,null,null,null,null)
-B.agA=new A.fy(B.am5,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
-B.amF=new A.aQ("Cari kart kaydedildi.",null,null,null,null,null,null,null,null,null)
-B.agB=new A.fy(B.amF,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
-B.ami=new A.aQ("Bulut adresi ve anahtar\u0131n\u0131 girin veya demo modunu a\xe7\u0131n.",null,null,null,null,null,null,null,null,null)
-B.agC=new A.fy(B.ami,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
-B.amu=new A.aQ("\u015eifre de\u011fi\u015ftirildi",null,null,null,null,null,null,null,null,null)
-B.agD=new A.fy(B.amu,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
+B.am4=new A.aQ("\xdcr\xfcn kaydedildi.",null,null,null,null,null,null,null,null,null)
+B.agA=new A.fy(B.am4,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
+B.amE=new A.aQ("Cari kart kaydedildi.",null,null,null,null,null,null,null,null,null)
+B.agB=new A.fy(B.amE,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
+B.amh=new A.aQ("Bulut adresi ve anahtar\u0131n\u0131 girin veya demo modunu a\xe7\u0131n.",null,null,null,null,null,null,null,null,null)
+B.agC=new A.fy(B.amh,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
+B.amt=new A.aQ("\u015eifre de\u011fi\u015ftirildi",null,null,null,null,null,null,null,null,null)
+B.agD=new A.fy(B.amt,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
 B.alQ=new A.aQ("Silindi.",null,null,null,null,null,null,null,null,null)
 B.agE=new A.fy(B.alQ,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
-B.amj=new A.aQ("\u015eifre en az 8 karakter olmal\u0131",null,null,null,null,null,null,null,null,null)
-B.agF=new A.fy(B.amj,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
+B.ami=new A.aQ("\u015eifre en az 8 karakter olmal\u0131",null,null,null,null,null,null,null,null,null)
+B.agF=new A.fy(B.ami,null,null,null,null,null,null,null,null,null,null,null,null,B.au,!1,null,null,null,B.u,null)
 B.SR=new A.Gh(0,"permissive")
 B.agG=new A.Gh(1,"normal")
 B.agH=new A.Gh(2,"forced")
@@ -123577,48 +123577,48 @@ B.alT=new A.aQ("Tamam",null,null,null,null,null,null,null,null,null)
 B.alV=new A.aQ("Oturum a\xe7\u0131k",null,null,null,null,null,null,null,null,null)
 B.alW=new A.aQ("Aktif",null,null,null,null,null,null,null,null,null)
 B.alZ=new A.aQ("\xc7\u0131k\u0131\u015f yap",null,null,null,null,null,null,null,null,null)
-B.am_=new A.aQ('1) Logo\'nun kurulu oldu\u011fu bilgisayarda k\xf6pr\xfc servisi \xe7al\u0131\u015ft\u0131r\u0131n.\n2) O bilgisayarda http://localhost:8085/panel adresini a\xe7\u0131p "Siteye aktar\u0131m dosyas\u0131 indir" d\xfc\u011fmesine bas\u0131n.\n3) \u0130nen .json dosyas\u0131n\u0131 burada se\xe7in ve aktar\u0131n.',null,null,null,null,null,null,null,null,null)
-B.am0=new A.aQ('Yeni girilen fiyatlar KDV hari\xe7tir. Logo\'dan KDV dahil gelen fiyatlar "KDV dahil" diye i\u015faretlidir ve \xf6yle saklan\u0131r.',null,B.fY,null,null,null,null,null,null,null)
-B.am3=new A.aQ("Stok / Malzeme",null,null,null,null,null,null,null,null,null)
+B.am_=new A.aQ('Yeni girilen fiyatlar KDV hari\xe7tir. Logo\'dan KDV dahil gelen fiyatlar "KDV dahil" diye i\u015faretlidir ve \xf6yle saklan\u0131r.',null,B.fY,null,null,null,null,null,null,null)
+B.am2=new A.aQ("Stok / Malzeme",null,null,null,null,null,null,null,null,null)
 B.Tj=new A.t(!0,null,null,null,null,null,13,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.am6=new A.aQ('Ana birim stokta tutulan en k\xfc\xe7\xfck birimdir (\xf6r. ADET). Di\u011fer birimleri "1 KOL\u0130 i\xe7inde 10 PAKET", "1 PAKET i\xe7inde 12 ADET" gibi tan\u0131mlay\u0131n.',null,B.Tj,null,null,null,null,null,null,null)
-B.am7=new A.aQ("\u0130\xe7inde  ",null,null,null,null,null,null,null,null,null)
-B.am8=new A.aQ("Cari Hesaplar",null,null,null,null,null,null,null,null,null)
-B.am9=new A.aQ("Y\xfcklenemedi, tekrar dene",null,null,null,null,null,null,null,null,null)
-B.ama=new A.aQ("De\u011fi\u015ftir",null,null,null,null,null,null,null,null,null)
-B.amb=new A.aQ("Kasa i\u015flemi",null,null,null,null,null,null,null,null,null)
-B.amc=new A.aQ("Fatura",null,null,null,null,null,null,null,null,null)
+B.am5=new A.aQ('Ana birim stokta tutulan en k\xfc\xe7\xfck birimdir (\xf6r. ADET). Di\u011fer birimleri "1 KOL\u0130 i\xe7inde 10 PAKET", "1 PAKET i\xe7inde 12 ADET" gibi tan\u0131mlay\u0131n.',null,B.Tj,null,null,null,null,null,null,null)
+B.am6=new A.aQ("\u0130\xe7inde  ",null,null,null,null,null,null,null,null,null)
+B.am7=new A.aQ("Cari Hesaplar",null,null,null,null,null,null,null,null,null)
+B.am8=new A.aQ("Y\xfcklenemedi, tekrar dene",null,null,null,null,null,null,null,null,null)
+B.am9=new A.aQ("De\u011fi\u015ftir",null,null,null,null,null,null,null,null,null)
+B.ama=new A.aQ("Kasa i\u015flemi",null,null,null,null,null,null,null,null,null)
+B.amb=new A.aQ("Fatura",null,null,null,null,null,null,null,null,null)
 B.ir=new A.aQ("Vazge\xe7",null,null,null,null,null,null,null,null,null)
-B.amd=new A.aQ("K\xf6pr\xfc servisin \xfcretti\u011fi aktar\u0131m dosyas\u0131n\u0131 y\xfckleyin",null,null,null,null,null,null,null,null,null)
-B.amh=new A.aQ("Birim ekle",null,null,null,null,null,null,null,null,null)
+B.amf=new A.aQ("Birim ekle",null,null,null,null,null,null,null,null,null)
+B.amg=new A.aQ("1) Logo'nun kurulu oldu\u011fu bilgisayarda LogoAktarim.exe'yi \xe7al\u0131\u015ft\u0131r\u0131n (ilk a\xe7\u0131l\u0131\u015fta Logo'nun veritaban\u0131 bilgilerini sorar; Logo'da hi\xe7bir \u015fey de\u011fi\u015ftirmez).\n2) Program yan\u0131na \"siteye_aktarim_\u2026.json\" dosyas\u0131n\u0131 yazar.\n3) O dosyay\u0131 burada se\xe7in ve \"Buluta aktar\" d\xfc\u011fmesine bas\u0131n.",null,null,null,null,null,null,null,null,null)
 B.kd=new A.aQ("Kaydet",null,null,null,null,null,null,null,null,null)
-B.amk=new A.aQ("Cari hesap durumu (t\xfcm d\xf6nem)",null,B.cc,null,null,null,null,null,null,null)
-B.aml=new A.aQ("Yeni i\u015flem",null,null,null,null,null,null,null,null,null)
-B.amm=new A.aQ("Buluta aktar",null,null,null,null,null,null,null,null,null)
-B.amn=new A.aQ("Aktar\u0131m ba\u015flas\u0131n m\u0131?",null,null,null,null,null,null,null,null,null)
-B.amo=new A.aQ("Cari hesaptaki kar\u015f\u0131l\u0131\u011f\u0131 da silinir.",null,null,null,null,null,null,null,null,null)
-B.amp=new A.aQ("Ekle",null,null,null,null,null,null,null,null,null)
-B.amq=new A.aQ("Yeni kasa",null,null,null,null,null,null,null,null,null)
-B.amr=new A.aQ("Stok, cari, fatura ve kasa",null,null,B.de,null,null,null,null,null,null)
-B.amt=new A.aQ("Ba\u011flant\u0131 ayarlar\u0131 / demo modu",null,null,null,null,null,null,null,null,null)
+B.amj=new A.aQ("Cari hesap durumu (t\xfcm d\xf6nem)",null,B.cc,null,null,null,null,null,null,null)
+B.amk=new A.aQ("Yeni i\u015flem",null,null,null,null,null,null,null,null,null)
+B.aml=new A.aQ("Buluta aktar",null,null,null,null,null,null,null,null,null)
+B.amm=new A.aQ("Aktar\u0131m ba\u015flas\u0131n m\u0131?",null,null,null,null,null,null,null,null,null)
+B.amn=new A.aQ("Cari hesaptaki kar\u015f\u0131l\u0131\u011f\u0131 da silinir.",null,null,null,null,null,null,null,null,null)
+B.amo=new A.aQ("Ekle",null,null,null,null,null,null,null,null,null)
+B.amp=new A.aQ("Yeni kasa",null,null,null,null,null,null,null,null,null)
+B.amq=new A.aQ("Stok, cari, fatura ve kasa",null,null,B.de,null,null,null,null,null,null)
+B.ams=new A.aQ("Ba\u011flant\u0131 ayarlar\u0131 / demo modu",null,null,null,null,null,null,null,null,null)
 B.To=new A.aQ("Kasa i\u015flemi silinsin mi?",null,null,null,null,null,null,null,null,null)
-B.amv=new A.aQ("KDV dahil",null,null,null,null,null,null,null,null,null)
-B.amx=new A.aQ("Net toplam: ",null,null,null,null,null,null,null,null,null)
-B.amz=new A.aQ("Sat\u0131r\u0131 sil",null,null,null,null,null,null,null,null,null)
-B.amB=new A.aQ("Cari hesap se\xe7in",null,null,null,null,null,null,null,null,null)
-B.amC=new A.aQ("Aktar",null,null,null,null,null,null,null,null,null)
-B.amD=new A.aQ("Malzeme se\xe7in",null,null,null,null,null,null,null,null,null)
-B.amG=new A.aQ("Kartlar koduna g\xf6re eklenir veya g\xfcncellenir. Daha \xf6nce aktar\u0131lm\u0131\u015f a\xe7\u0131l\u0131\u015f bakiyeleri ve a\xe7\u0131l\u0131\u015f stoklar\u0131 bu dosyadakilerle DE\u011e\u0130\u015eT\u0130R\u0130L\u0130R. Sitede girdi\u011finiz faturalar ve kasa i\u015flemleri silinmez.",null,null,null,null,null,null,null,null,null)
+B.amu=new A.aQ("KDV dahil",null,null,null,null,null,null,null,null,null)
+B.amw=new A.aQ("Net toplam: ",null,null,null,null,null,null,null,null,null)
+B.amy=new A.aQ("Sat\u0131r\u0131 sil",null,null,null,null,null,null,null,null,null)
+B.amA=new A.aQ("Cari hesap se\xe7in",null,null,null,null,null,null,null,null,null)
+B.amB=new A.aQ("Aktar",null,null,null,null,null,null,null,null,null)
+B.amC=new A.aQ("Malzeme se\xe7in",null,null,null,null,null,null,null,null,null)
+B.amF=new A.aQ("Kartlar koduna g\xf6re eklenir veya g\xfcncellenir. Daha \xf6nce aktar\u0131lm\u0131\u015f a\xe7\u0131l\u0131\u015f bakiyeleri ve a\xe7\u0131l\u0131\u015f stoklar\u0131 bu dosyadakilerle DE\u011e\u0130\u015eT\u0130R\u0130L\u0130R. Sitede girdi\u011finiz faturalar ve kasa i\u015flemleri silinmez.",null,null,null,null,null,null,null,null,null)
 B.Tq=new A.aQ("Logo'dan veri aktar",null,null,null,null,null,null,null,null,null)
-B.amH=new A.aQ("Tekrar dene",null,null,null,null,null,null,null,null,null)
-B.amI=new A.aQ("Bu bilgiler normalde uygulamaya g\xf6m\xfcl\xfc gelir; yaln\u0131zca farkl\u0131 bir sunucu kullanacaksan\u0131z de\u011fi\u015ftirin.",null,B.Tj,null,null,null,null,null,null,null)
-B.amJ=new A.aQ("Kasa",null,null,null,null,null,null,null,null,null)
-B.amK=new A.aQ("Fatura / tahsilat",null,null,null,null,null,null,null,null,null)
+B.amG=new A.aQ("Tekrar dene",null,null,null,null,null,null,null,null,null)
+B.amH=new A.aQ("Bu bilgiler normalde uygulamaya g\xf6m\xfcl\xfc gelir; yaln\u0131zca farkl\u0131 bir sunucu kullanacaksan\u0131z de\u011fi\u015ftirin.",null,B.Tj,null,null,null,null,null,null,null)
+B.amI=new A.aQ("Kasa",null,null,null,null,null,null,null,null,null)
+B.amJ=new A.aQ("Fatura / tahsilat",null,null,null,null,null,null,null,null,null)
 B.Tr=new A.aQ("\u015eifre de\u011fi\u015ftir",null,null,null,null,null,null,null,null,null)
-B.amL=new A.aQ("Ticari Mobil",null,null,null,null,null,null,null,null,null)
-B.amO=new A.aQ("Sat\u0131\u015f \u2212 al\u0131\u015f fark\u0131",null,B.cc,null,null,null,null,null,null,null)
-B.amP=new A.aQ("Kart\u0131 d\xfczelt",null,null,null,null,null,null,null,null,null)
-B.amQ=new A.aQ("Raporlar",null,null,null,null,null,null,null,null,null)
+B.amK=new A.aQ("Ticari Mobil",null,null,null,null,null,null,null,null,null)
+B.amN=new A.aQ("Sat\u0131\u015f \u2212 al\u0131\u015f fark\u0131",null,B.cc,null,null,null,null,null,null,null)
+B.amO=new A.aQ("Kart\u0131 d\xfczelt",null,null,null,null,null,null,null,null,null)
+B.amP=new A.aQ("Raporlar",null,null,null,null,null,null,null,null,null)
+B.amQ=new A.aQ("LogoAktarim.exe'nin \xfcretti\u011fi dosyay\u0131 y\xfckleyin",null,null,null,null,null,null,null,null,null)
 B.asm=new A.ay1(0,"system")
 B.abo=new A.i(0.056,0.024)
 B.abD=new A.i(0.108,0.3085)
