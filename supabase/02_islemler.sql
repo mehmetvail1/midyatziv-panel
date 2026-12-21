@@ -3,6 +3,19 @@
 -- Hepsi tek işlemde (transaction) çalışır: ya tamamı yazılır ya hiçbiri.
 -- =====================================================================
 
+-- Yönetici ve izin denetimi. 06_yonetim.sql kurulana kadar her yetkili kullanıcı yönetici sayılır ve her
+-- şeye izinlidir; 06 bu iki fonksiyonu gerçek rol ve izinlerle değiştirir. Bu dosya yeniden çalıştırılınca
+-- 06'nın tanımları bozulmasın diye yalnızca yoksa oluşturulur.
+do $$
+begin
+  if to_regprocedure('public.yonetici_mi()') is null then
+    execute 'create function public.yonetici_mi() returns boolean language sql stable as $f$ select yetkili_mi() $f$';
+  end if;
+  if to_regprocedure('public.izin_var(text)') is null then
+    execute 'create function public.izin_var(p text) returns boolean language sql stable as $f$ select yetkili_mi() $f$';
+  end if;
+end $$;
+
 create or replace function yeni_no(p_onek text) returns text
 language plpgsql as $$
 declare n bigint;
@@ -181,7 +194,10 @@ begin
   if v_id is not null then
     select no into v_no from kasa_hareket where id = v_id and fatura_id is null;
     if not found then raise exception 'Kasa işlemi bulunamadı (faturaya bağlı işlemler faturadan değiştirilir)'; end if;
+    -- düzeltme silme sayılmaz: "kasa işlemi silme" izni olmayan kullanıcı da düzeltebilir (06_yonetim.sql)
+    perform set_config('midyatziv.kasa_duzenleme', v_id::text, true);
     delete from kasa_hareket where id = v_id;
+    perform set_config('midyatziv.kasa_duzenleme', '', true);
   else
     v_no := yeni_no('KS');
   end if;
@@ -219,6 +235,8 @@ declare
   v_id bigint := nullif(p->>'id', '')::bigint;
   v_ana text := upper(coalesce(nullif(trim(p->>'ana_birim'), ''), 'ADET'));
   b jsonb; f jsonb; i int := 0;
+  v_yeni_urun boolean := v_id is null;
+  v_eski jsonb; v_yeni jsonb;
 begin
   if coalesce(trim(p->>'kod'), '') = '' or coalesce(trim(p->>'ad'), '') = '' then
     raise exception 'Ürün kodu ve adı zorunlu';
@@ -257,6 +275,23 @@ begin
   on conflict (urun_id, birim) do update set carpan = 1;
 
   if p ? 'fiyatlar' then
+    -- Fiyatlar yalnızca değiştiyse yeniden yazılır (işlem günlüğü ve "fiyat değiştirme" izni için).
+    select coalesce(jsonb_agg(yx order by yx->>'tur', yx->>'liste', yx->>'birim'), '[]') into v_yeni from (
+      select distinct on (yf->>'tur', upper(coalesce(nullif(trim(yf->>'liste'), ''), 'GENEL')), upper(coalesce(nullif(trim(yf->>'birim'), ''), v_ana)))
+             jsonb_build_object('tur', yf->>'tur', 'liste', upper(coalesce(nullif(trim(yf->>'liste'), ''), 'GENEL')),
+                                'birim', upper(coalesce(nullif(trim(yf->>'birim'), ''), v_ana)),
+                                'fiyat', (yf->>'fiyat')::numeric, 'kdv_dahil', coalesce((yf->>'kdv_dahil')::boolean, false)) yx
+        from jsonb_array_elements(p->'fiyatlar') yf where nullif(yf->>'fiyat', '') is not null) ys;
+    select coalesce(jsonb_agg(jsonb_build_object('tur', tur, 'liste', liste, 'birim', birim, 'fiyat', fiyat,
+                                                 'kdv_dahil', kdv_dahil) order by tur, liste, birim), '[]')
+      into v_eski from fiyat where urun_id = v_id;
+    if v_yeni is distinct from v_eski then
+      if not v_yeni_urun and not izin_var('fiyat_degistir') then
+        raise exception 'Fiyat değiştirme yetkiniz yok';
+      end if;
+    else
+      return v_id;
+    end if;
     delete from fiyat where urun_id = v_id;
     for f in select * from jsonb_array_elements(p->'fiyatlar') loop
       if nullif(f->>'fiyat', '') is null then continue; end if;
@@ -318,6 +353,8 @@ declare
   n_urun int := 0; n_cari int := 0; n_kasa int := 0; n_stok int := 0; n_barkod_atlanan int := 0;
   v_bak numeric;
 begin
+  if not yonetici_mi() then raise exception 'Logo aktarımını yalnızca yönetici yapabilir'; end if;
+  perform set_config('midyatziv.gunluk_kapali', '1', true);  -- binlerce kart işlem günlüğüne tek tek yazılmasın
   if v_temizle then
     delete from kasa_hareket where tur = 'acilis';
     delete from cari_hareket where tur = 'acilis';

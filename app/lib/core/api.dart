@@ -103,8 +103,15 @@ class Bulut {
       // Veritabanında henüz güvenlik güncellemesi (04_guvenlik.sql) yoksa denetim atlanır.
     }
     if (yetkili == false) {
+      var kapali = false;
+      try {
+        final r = await istemci.rpc('benim_rolum').timeout(const Duration(seconds: 15));
+        kapali = r is Map && r['aktif'] == false;
+      } catch (_) {}
       await istemci.auth.signOut();
-      throw ApiHatasi('Bu kullanıcıya verilere erişim yetkisi verilmemiş.');
+      throw ApiHatasi(kapali
+          ? 'Bu hesabın girişi yönetici tarafından kapatılmış.'
+          : 'Bu kullanıcıya verilere erişim yetkisi verilmemiş.');
     }
   }
 
@@ -178,9 +185,9 @@ class Api {
     if (m.contains('row-level security')) {
       return 'Bu kullanıcının kayıt yapma yetkisi yok.';
     }
-    if (RegExp(r'(yedek_|logo_kontrol)').hasMatch(m) &&
+    if (RegExp(r'(yedek_|logo_kontrol|yonetim_|benim_rolum)').hasMatch(m) &&
         (m.contains('Could not find') || m.contains('does not exist') || m.contains('schema cache'))) {
-      return 'Bu özellik için veritabanı güncellemesi (05_yedek.sql) henüz yapılmamış.';
+      return 'Bu özellik için veritabanı güncellemesi henüz yapılmamış.';
     }
     if (m.contains('statement timeout')) {
       return 'İşlem çok uzun sürdü ve sunucu tarafından durduruldu. Tekrar deneyin.';

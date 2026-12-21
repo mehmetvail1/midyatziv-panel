@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/bicim.dart';
+import '../core/yetki.dart';
 import '../core/widgets.dart';
 import 'kart_formlari.dart';
 import 'kasa_formu.dart';
@@ -194,7 +195,7 @@ class _KasaDetayEkraniState extends State<KasaDetayEkrani> {
                             c, MaterialPageRoute(builder: (_) => KasaFormu(islem: h, kasaId: widget.ref)));
                         if (r != null) setState(() => _surum++);
                       },
-                      onLongPress: h['fatura_ref'] != null || h['id'] == null ? null : () => _sil(h),
+                      onLongPress: h['fatura_ref'] != null || h['id'] == null || !Yetki.izin('kasa_sil') ? null : () => _sil(h),
                     ),
                   const SizedBox(height: 24),
                 ]),

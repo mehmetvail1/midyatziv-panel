@@ -51,6 +51,11 @@ void main() {
         expect(find.text('Yedeği bilgisayara indir'), findsOneWidget);
         expect(find.text('Yedekten geri yükle'), findsOneWidget);
       });
+      await modul('Yönetim', () async {
+        expect(find.text('kullanici@ticari.app'), findsOneWidget);
+        await dokun(t, find.text('İşlem günlüğü'));
+        expect(t.takeException(), isNull);
+      });
 
       await dokun(t, find.byTooltip('Ayarlar'));
       expect(find.text('Demo modu'), findsWidgets);
