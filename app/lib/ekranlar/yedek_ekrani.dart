@@ -148,16 +148,10 @@ class _YedekEkraniState extends State<YedekEkrani> {
     setState(() => _bekle = 'Şifre denetleniyor…');
     try {
       await Bulut.sifreDogrula(site);
-      // Yanlış dosya seçilirse geri dönülebilsin diye önce şimdiki veriler aynı şifreyle indirilir.
-      setState(() => _bekle = 'Şimdiki veriler yedekleniyor…');
-      final simdiki = Map<String, dynamic>.from(await Api.rpc('yedek_al') as Map);
-      final onceki = 'geri-yukleme-oncesi-${yedekDosyaAdi(DateTime.now()).replaceFirst('midyatziv-yedek-', '')}';
-      await YedekDosyaIslemleri.kaydet(onceki, await yedekSifrele(simdiki, sifre, tur: YedekDosyaIslemleri.sifreTuru));
       setState(() => _bekle = 'Geri yükleniyor…');
       await Api.rpc('yedek_geri_yukle', {'p': veri});
       _bitir('Geri yükleme tamamlandı. Veriler ${t == null ? 'yedekteki' : '${tarih(t)} ${saat(t)} tarihindeki'} '
-          'haline döndü: ${yedekOzeti(veri)}.\n'
-          'Geri yüklemeden önceki veriler "$onceki" dosyasına aynı dosya şifresiyle indirildi.');
+          'haline döndü: ${yedekOzeti(veri)}.');
     } catch (e) {
       _bitir('Geri yüklenemedi: $e\nSitedeki veriler değişmedi.', hata: true);
     }
@@ -356,8 +350,7 @@ class _GeriYuklemeOnayiState extends State<_GeriYuklemeOnayi> {
           if (widget.tarihMetni.isNotEmpty) Text('Yedek tarihi: ${widget.tarihMetni}', style: const TextStyle(fontWeight: FontWeight.w600)),
           Text('İçinde: ${widget.ozet}'),
           const SizedBox(height: 10),
-          Text('Sitedeki bütün veriler bu yedektekilerle değiştirilir. Yedekten sonra girdiğiniz kayıtlar silinir. '
-              'Önce şimdiki veriler aynı şifreyle ayrı bir dosyaya indirilir.',
+          Text('Sitedeki bütün veriler bu yedektekilerle değiştirilir. Yedekten sonra girdiğiniz kayıtlar silinir.',
               style: TextStyle(color: Colors.red.shade800)),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,

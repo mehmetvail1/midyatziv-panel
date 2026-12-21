@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/bicim.dart';
 import '../core/birim.dart';
-import '../core/yetki.dart';
 import 'secici.dart' show sayiCoz, sayiYaz;
 
 // =================================================================== ÜRÜN
@@ -263,8 +262,6 @@ class _UrunFormuState extends State<UrunFormu> {
   @override
   Widget build(BuildContext context) {
     final ana = _birimler.first;
-    // Var olan ürünün fiyatları yalnızca izinli kullanıcıca değiştirilir (veritabanı da denetler).
-    final fiyatKilitli = widget.urunId != null && !Yetki.izin('fiyat_degistir');
     return Scaffold(
       appBar: AppBar(title: Text(widget.urunId == null ? 'Yeni ürün' : 'Ürün kartı')),
       body: _yukleniyor
@@ -326,12 +323,6 @@ class _UrunFormuState extends State<UrunFormu> {
                 ]),
               const Divider(),
               Text('Fiyatlar', style: Theme.of(context).textTheme.titleMedium),
-              if (fiyatKilitli)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text('Fiyat değiştirme yetkiniz yok; fiyatları yönetici değiştirir.',
-                      style: TextStyle(fontSize: 12, color: Colors.orange.shade900)),
-                ),
               const Text('Yeni girilen fiyatlar KDV hariçtir. Logo\'dan KDV dahil gelen fiyatlar "KDV dahil" diye '
                   'işaretlidir ve öyle saklanır.', style: TextStyle(fontSize: 12)),
               const SizedBox(height: 8),
@@ -340,11 +331,11 @@ class _UrunFormuState extends State<UrunFormu> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(children: [
                     SizedBox(width: 70, child: Text(b.kod, style: const TextStyle(fontWeight: FontWeight.bold))),
-                    Expanded(child: _alan(b.satis, _fiyatEtiket(b, b.satis, 'Satış'), sayi: true, enabled: !fiyatKilitli)),
+                    Expanded(child: _alan(b.satis, _fiyatEtiket(b, b.satis, 'Satış'), sayi: true)),
                     const SizedBox(width: 6),
-                    Expanded(child: _alan(b.toptan, _fiyatEtiket(b, b.toptan, 'Toptan'), sayi: true, enabled: !fiyatKilitli)),
+                    Expanded(child: _alan(b.toptan, _fiyatEtiket(b, b.toptan, 'Toptan'), sayi: true)),
                     const SizedBox(width: 6),
-                    Expanded(child: _alan(b.alis, _fiyatEtiket(b, b.alis, 'Alış'), sayi: true, enabled: !fiyatKilitli)),
+                    Expanded(child: _alan(b.alis, _fiyatEtiket(b, b.alis, 'Alış'), sayi: true)),
                   ]),
                 ),
               if (_digerFiyatlar.isNotEmpty)
