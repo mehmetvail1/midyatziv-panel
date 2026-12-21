@@ -7,7 +7,7 @@ import 'core/api.dart';
 import 'ekranlar/ana_sayfa.dart';
 import 'ekranlar/giris_ekrani.dart';
 
-const uygulamaSurumu = '0.6.5';
+const uygulamaSurumu = '0.6.7';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,7 +58,9 @@ class TicariMobil extends StatelessWidget {
           : null,
       home: ValueListenableBuilder<int>(
         valueListenable: oturumDegisti,
-        builder: (_, __, ___) => Bulut.girisYapildi ? const AnaSayfa() : const GirisEkrani(),
+        // Sayaç her değiştiğinde (giriş, çıkış, ayar kaydı) ekran baştan kurulur; yenilemeye gerek kalmaz.
+        builder: (_, sayac, ___) =>
+            Bulut.girisYapildi ? AnaSayfa(key: ValueKey('ana-$sayac')) : GirisEkrani(key: ValueKey('giris-$sayac')),
       ),
     );
   }

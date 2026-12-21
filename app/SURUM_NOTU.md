@@ -1,3 +1,18 @@
+## Midyatziv Panel 0.6.7 — Ayarlar hemen uygulanır
+
+Veritabanında değişiklik yok.
+
+- Ayarlar'da demo modunu açıp kapatıp Kaydet'e basınca ana sayfa hemen yeni ayarla açılır; sayfayı yenilemek
+  gerekmez (demo açılınca örnek veriler, kapanınca giriş ekranı veya kendi verileriniz).
+
+## Midyatziv Panel 0.6.6 — Bağlantı bilgileri gizlendi
+
+Veritabanında değişiklik yok.
+
+- Ayarlar ekranındaki "Bulut bağlantısı (Supabase)" bölümü (proje adresi ve anahtar) kaldırıldı. Bu bilgiler
+  siteye gömülü gelir; artık ekranda görünmez ve değiştirilemez.
+- Giriş ekranındaki düğmenin adı "Ayarlar / demo modu" oldu.
+
 ## Midyatziv Panel 0.6.5 — Koli / paket / adet
 
 Veritabanında değişiklik yok.

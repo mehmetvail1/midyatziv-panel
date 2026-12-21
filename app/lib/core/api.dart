@@ -24,8 +24,10 @@ class Ayarlar {
 
   static String _s(String k) => (_p?.getString(k) ?? _bellek[k] as String?) ?? '';
 
-  static String get url => _s('sb_url').isNotEmpty ? _s('sb_url') : _varsayilanUrl;
-  static String get anahtar => _s('sb_anahtar').isNotEmpty ? _s('sb_anahtar') : _varsayilanAnahtar;
+  /// Bağlantı bilgileri derleme sırasında siteye gömülü mü? (Öyleyse ekranda gösterilmez, değiştirilemez.)
+  static bool get gomulu => _varsayilanUrl.isNotEmpty && _varsayilanAnahtar.isNotEmpty;
+  static String get url => gomulu ? _varsayilanUrl : _s('sb_url');
+  static String get anahtar => gomulu ? _varsayilanAnahtar : _s('sb_anahtar');
   static bool get bulutAyarli => url.isNotEmpty && anahtar.isNotEmpty;
   static bool get demo => (_p?.getBool('demo2') ?? _bellek['demo2'] as bool?) ?? !bulutAyarli;
 

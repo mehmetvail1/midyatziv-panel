@@ -114,7 +114,7 @@ class _GirisEkraniState extends State<GirisEkrani> {
                       oturumDegisti.value++;
                     },
                     icon: const Icon(Icons.settings),
-                    label: const Text('Bağlantı ayarları / demo modu'),
+                    label: const Text('Ayarlar / demo modu'),
                   ),
                 ]),
               ),
