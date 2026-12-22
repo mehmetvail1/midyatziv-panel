@@ -98,14 +98,21 @@ class _FaturaListeEkraniState extends State<FaturaListeEkrani> {
             subtitle: Text('${tarih(f['tarih'])}  •  ${metin(f['fisno'])}\n${metin(f['tur_ad'])}'
                 '${iptal ? '  •  İPTAL' : ''}'),
             isThreeLine: true,
-            trailing: Text(
-              (iade ? '-' : '') + para(f['net']),
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: iptal ? Colors.grey : (iade ? Colors.red.shade700 : null),
-                decoration: iptal ? TextDecoration.lineThrough : null,
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(
+                (iade ? '-' : '') + para(f['net']),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: iptal ? Colors.grey : (iade ? Colors.red.shade700 : null),
+                  decoration: iptal ? TextDecoration.lineThrough : null,
+                ),
               ),
-            ),
+              IconButton(
+                tooltip: 'İndir / paylaş',
+                icon: const Icon(Icons.more_vert),
+                onPressed: () => faturaBelgesi(c, f['ref'] as int),
+              ),
+            ]),
             onTap: () async {
               await Navigator.push(c, MaterialPageRoute(builder: (_) => FaturaDetayEkrani(ref: f['ref'] as int)));
               setState(() => _surum++);
@@ -115,6 +122,32 @@ class _FaturaListeEkraniState extends State<FaturaListeEkrani> {
       ),
     );
   }
+}
+
+/// Fatura için yazdır / PDF indir / PDF paylaş / WhatsApp seçenekleri. [fatura] verilmezse okunur.
+Future<void> faturaBelgesi(BuildContext context, int ref, {Map<String, dynamic>? fatura}) async {
+  Map<String, dynamic> f;
+  try {
+    f = fatura ?? await Api.get('/api/fatura/$ref') as Map<String, dynamic>;
+  } catch (e) {
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Fatura okunamadı: $e')));
+    return;
+  }
+  final firma = await firmaOku();
+  if (!context.mounted) return;
+  final unvan = metin(firma['unvan']);
+  await belgeSecenekleri(
+    context,
+    baslik: '${metin(f['tur_ad'])} ${metin(f['fisno'])}',
+    dosyaAdi: 'fatura-${metin(f['fisno']).replaceAll(RegExp(r'[^A-Za-z0-9-]'), '')}.pdf',
+    olustur: () => faturaPdf(f, firma),
+    telefon: metin(f['cari_tel']),
+    whatsappMesaj: [
+      'Sayın ${metin(f['cari'])},',
+      '${tarih(f['tarih'])} tarihli ${metin(f['fisno'])} numaralı ${metin(f['tur_ad']).toLowerCase()} tutarı ${para(f['net'])}.',
+      if (unvan.isNotEmpty) unvan,
+    ].join('\n'),
+  );
 }
 
 class FaturaDetayEkrani extends StatefulWidget {
@@ -130,23 +163,7 @@ class _FaturaDetayEkraniState extends State<FaturaDetayEkrani> {
   Map<String, dynamic>? _f; // son yüklenen fatura (yazdırma / paylaşma için)
 
   Future<void> _belge() async {
-    final f = _f;
-    if (f == null) return;
-    final firma = await firmaOku();
-    if (!mounted) return;
-    final unvan = metin(firma['unvan']);
-    await belgeSecenekleri(
-      context,
-      baslik: '${metin(f['tur_ad'])} ${metin(f['fisno'])}',
-      dosyaAdi: 'fatura-${metin(f['fisno']).replaceAll(RegExp(r'[^A-Za-z0-9-]'), '')}.pdf',
-      olustur: () => faturaPdf(f, firma),
-      telefon: metin(f['cari_tel']),
-      whatsappMesaj: [
-        'Sayın ${metin(f['cari'])},',
-        '${tarih(f['tarih'])} tarihli ${metin(f['fisno'])} numaralı ${metin(f['tur_ad']).toLowerCase()} tutarı ${para(f['net'])}.',
-        if (unvan.isNotEmpty) unvan,
-      ].join('\n'),
-    );
+    if (_f != null) await faturaBelgesi(context, ref, fatura: _f);
   }
 
   Future<void> _islem(String secim) async {

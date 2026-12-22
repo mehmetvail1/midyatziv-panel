@@ -1,3 +1,10 @@
+## Midyatziv Panel 0.9.1 — Fatura listesinden indirme ve paylaşma
+
+Veritabanı değişmedi.
+
+- Fatura listesinde her satırın sağında menü düğmesi var: faturayı açmadan yazdır, PDF indir, PDF paylaş ve
+  WhatsApp mesajı yaz.
+
 ## Midyatziv Panel 0.9.0 — Fatura ve ekstre PDF, yazdırma, paylaşma
 
 Veritabanında `07_firma.sql 03_okuma.sql` çalıştırılır (yalnızca fonksiyon; tablo ve veri değişmez).

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ticari_mobil/core/belge_pdf.dart';
 import 'package:ticari_mobil/core/bicim.dart';
@@ -68,6 +69,29 @@ void main() {
     await dokun(t, find.text('WhatsApp mesajı yaz'));
     expect(islemler.last, startsWith('whatsapp:https://wa.me/905321234567?text='));
     expect(Uri.decodeFull(islemler.last), contains('Sayın Belge PDF-1'));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Fatura listesinden açmadan PDF indirilir ve paylaşılır', (t) async {
+    await uygulamayiAc(t);
+    final c = await cariAc(t, 'LST-1');
+    final f = await fatura(t, c, 0, 75);
+    final no = (await oku(t, '/api/fatura/$f'))['fisno'];
+    await dokun(t, find.text('Satış Faturaları'));
+    final satir = find.ancestor(of: find.text('Belge LST-1'), matching: find.byType(ListTile));
+    await bul(t, satir);
+    await dokun(t, find.descendant(of: satir, matching: find.byTooltip('İndir / paylaş')));
+    expect(find.text('Fatura'), findsNothing); // detay ekranı açılmadı
+    await dokun(t, find.text('PDF indir'));
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 500)));
+    await bekle(t);
+    expect(islemler.single, 'indir fatura-$no.pdf');
+    expect(ascii.decode(sonPdf!.sublist(0, 4)), '%PDF');
+    await dokun(t, find.descendant(of: satir, matching: find.byTooltip('İndir / paylaş')));
+    await dokun(t, find.text('PDF paylaş'));
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 500)));
+    await bekle(t);
+    expect(islemler.last, 'paylas fatura-$no.pdf');
     expect(t.takeException(), isNull);
   });
 
