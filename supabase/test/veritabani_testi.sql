@@ -172,6 +172,12 @@ select test_hata('geri yükleme: hatalı satır olursa hiçbir şey değişmez',
   $q$select yedek_geri_yukle(jsonb_set((select j from yedek), '{tablolar,fatura_satir}', '[{"id":1}]'))$q$, 'null value');
 select test_esit('geri yükleme: hatadan sonra veriler yerinde', (select n from once where t = 'fatura'), (select count(*) from fatura));
 
+-- ------------------------------------------------------------ firma bilgileri ve belge alanları
+select test_esit('fatura detayında cari adresi ve telefonu', 1, ((api_fatura_detay((select max(id) from fatura))) ? 'cari_adres'
+  and (api_fatura_detay((select max(id) from fatura))) ? 'cari_tel')::int);
+select firma_kaydet('{"unvan":"Midyatziv Gıda","telefon":"0482 000 00 00","bilinmeyen":"x","vergi_no":123}') \g /dev/null
+select test_esit('firma bilgileri kaydedilir, yalnızca bilinen metinler', 1, (firma_oku() = '{"unvan":"Midyatziv Gıda","telefon":"0482 000 00 00"}'::jsonb)::int);
+
 -- ------------------------------------------------------------ yönetici paneli ve izinler
 select test_esit('yönetici rolü', 1, (benim_rolum()->>'rol' = 'admin')::int);
 select test_esit('yönetici kullanıcıları görür', 2, (select jsonb_array_length(yonetim_kullanicilar())));
@@ -191,6 +197,8 @@ select test_hata('kullanıcı yedek alamaz', 'select yedek_al()', 'yetkiniz yok'
 select test_hata('kullanıcı geri yükleyemez', $q$select yedek_geri_yukle('{"bicim":"midyatziv-yedek"}')$q$, 'yetkiniz yok');
 select test_hata('kullanıcı Logo aktaramaz (izin verilmedi)', $q$select logo_aktar('{"temizle":false}')$q$, 'Logo aktarımı yetkiniz yok');
 select test_hata('kullanıcı yönetim panelini açamaz', 'select yonetim_kullanicilar()', 'yalnızca yönetici');
+select test_hata('kullanıcı firma bilgisini değiştiremez', $q$select firma_kaydet('{"unvan":"x"}')$q$, 'yalnızca yönetici');
+select test_esit('kullanıcı firma bilgisini okur', 1, ((firma_oku()->>'unvan') = 'Midyatziv Gıda')::int);
 select test_hata('kullanıcı başkasının şifresini değiştiremez', $q$select yonetim_sifre('11111111-1111-1111-1111-111111111111', 'abcdefgh1')$q$, 'yalnızca yönetici');
 select test_esit('kullanıcı işlem günlüğünü göremez', 0, (select count(*) from islem_gunlugu));
 select test_hata('kullanıcı günlüğe yazamaz', $q$insert into islem_gunlugu (tablo, islem) values ('x', 'y')$q$, 'permission denied');
@@ -323,6 +331,7 @@ select test_hata('silinen kullanıcı ikinci kez silinmez', format('select yonet
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false) \g /dev/null
 select test_esit('yabancı yetkili değil', 0, yetkili_mi()::int);
 select test_esit('yabancı cari göremez', 0, (select count(*) from cari));
+select test_esit('yabancı firma bilgisini göremez', 1, (firma_oku() is null)::int);
 select test_hata('yabancı yedek alamaz', 'select yedek_al()', 'yetkiniz yok');
 select test_hata('yabancı geri yükleyemez', $q$select yedek_geri_yukle('{"bicim":"midyatziv-yedek"}')$q$, 'yetkiniz yok');
 select test_esit('yabancı yedek durumunu göremez', 1, (yedek_durum() is null)::int);

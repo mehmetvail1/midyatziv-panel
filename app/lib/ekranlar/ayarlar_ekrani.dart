@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/yetki.dart';
 import '../main.dart';
+import 'firma_ekrani.dart';
 import 'logo_aktar_ekrani.dart';
 import 'yedek_ekrani.dart';
 
@@ -89,6 +90,12 @@ class _AyarlarEkraniState extends State<AyarlarEkrani> {
                 subtitle: const Text('Oturum açık'),
               ),
               ListTile(leading: const Icon(Icons.password), title: const Text('Şifre değiştir'), onTap: _sifreDegistir),
+              if (Yetki.yonetici) ListTile(
+                leading: const Icon(Icons.store),
+                title: const Text('Firma bilgileri'),
+                subtitle: const Text('Fatura ve ekstrelerin başında görünür'),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FirmaEkrani())),
+              ),
               if (Yetki.izin('yedek_al')) ListTile(
                 leading: const Icon(Icons.save_alt),
                 title: const Text('Bilgisayara yedek'),

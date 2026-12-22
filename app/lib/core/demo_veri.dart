@@ -241,6 +241,17 @@ class DemoVeri {
         k['izinler'] = Map<String, dynamic>.from((p['p_izinler'] as Map?) ?? const {});
         _gunlukYaz('kullanici', 'degistir', '${k['eposta']}: ${k['aktif'] == true ? 'giriş açık' : 'giriş kapalı'}');
         return null;
+      case 'firma_oku':
+        return Map<String, dynamic>.from(_firma);
+      case 'firma_kaydet':
+        const alanlar = {'unvan', 'adres', 'telefon', 'eposta', 'vergi_dairesi', 'vergi_no', 'not'};
+        _firma
+          ..clear()
+          ..addAll({
+            for (final e in ((p['p'] as Map?) ?? p).entries)
+              if (alanlar.contains(e.key) && e.value is String) '${e.key}': '${e.value}'.trim()
+          });
+        return null;
       case 'yonetim_kullanici_ekle':
         final ad = '${p['p_kullanici'] ?? ''}'.trim().toLowerCase();
         final eposta = ad.contains('@') ? ad : '$ad@ticari.app';
@@ -299,6 +310,8 @@ class DemoVeri {
   }
 
   // ------------------------------------------------------------- yönetim
+  static final Map<String, dynamic> _firma = {'unvan': 'Örnek Ticaret', 'telefon': '0482 000 00 00'};
+
   static final List<Map<String, dynamic>> _kullanicilar = [
     {'user_id': 'demo-admin', 'eposta': 'admin@ticari.app', 'rol': 'admin', 'aktif': true, 'izinler': {}},
     {'user_id': 'demo-kullanici', 'eposta': 'kullanici@ticari.app', 'rol': 'kullanici', 'aktif': true, 'izinler': {}},
@@ -701,7 +714,9 @@ class DemoVeri {
       return {
         ..._faturaOzet(f), 'cari_ref': c['id'], 'vergi_no': c['vergi_no'], 'vergi_dairesi': c['vergi_dairesi'],
         'aciklama1': f['aciklama'], 'aciklama': f['aciklama'], 'ambar': f['ambar_no'], 'kdv_dahil': f['kdv_dahil'],
-        'nakit_kasa_id': f['nakit_kasa_id'], 'iptal': f['iptal'], 'satirlar': f['satirlar']
+        'nakit_kasa_id': f['nakit_kasa_id'], 'iptal': f['iptal'], 'satirlar': f['satirlar'],
+        'cari_adres': [c['adres1'], c['adres2'], c['ilce'], c['sehir']].where((e) => '${e ?? ''}'.isNotEmpty).join(', '),
+        'cari_tel': c['tel1'],
       };
     }
     if (yol == '/api/kasa') {

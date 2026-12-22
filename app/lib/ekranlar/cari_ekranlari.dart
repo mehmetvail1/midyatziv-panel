@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/bicim.dart';
+import '../core/belge_pdf.dart';
 import '../core/widgets.dart';
+import 'belge_paylas.dart';
+import 'firma_ekrani.dart';
 import 'kart_formlari.dart';
 import 'islem_menusu.dart';
 import 'yonlendir.dart';
@@ -124,6 +127,7 @@ class CariDetayEkrani extends StatefulWidget {
 class _CariDetayEkraniState extends State<CariDetayEkrani> {
   late DateTimeRange _aralik;
   int _surum = 0;
+  Map<String, dynamic>? _son; // son yüklenen cari (ekstre PDF'i için)
 
   @override
   void initState() {
@@ -133,12 +137,33 @@ class _CariDetayEkraniState extends State<CariDetayEkrani> {
     _aralik = DateTimeRange(start: bugun.subtract(const Duration(days: 90)), end: bugun);
   }
 
+  Future<void> _ekstre() async {
+    final s = _son;
+    if (s == null) return;
+    final firma = await firmaOku();
+    if (!mounted) return;
+    final unvan = metin(firma['unvan']);
+    await belgeSecenekleri(
+      context,
+      baslik: 'Ekstre: ${metin(s['ad'])}',
+      dosyaAdi: 'ekstre-${metin(s['kod']).replaceAll(RegExp(r'[^A-Za-z0-9-]'), '')}.pdf',
+      olustur: () => ekstrePdf(s, firma),
+      telefon: metin(s['tel1']),
+      whatsappMesaj: [
+        'Sayın ${metin(s['ad'])},',
+        '${tarih(DateTime.now())} itibarıyla hesap bakiyeniz ${para(s['bakiye'])}.',
+        if (unvan.isNotEmpty) unvan,
+      ].join('\n'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.ad, overflow: TextOverflow.ellipsis),
         actions: [
+          IconButton(tooltip: 'Ekstre yazdır / paylaş', icon: const Icon(Icons.print), onPressed: _ekstre),
           IconButton(
             tooltip: 'Faturaları',
             icon: const Icon(Icons.receipt_long),
@@ -153,6 +178,7 @@ class _CariDetayEkraniState extends State<CariDetayEkrani> {
           'bit': isoTarih(_aralik.end),
         }) as Map<String, dynamic>,
         olustur: (c, s, yenile) {
+          _son = s;
           final ekstre = (s['ekstre'] as Map?)?.cast<String, dynamic>() ?? {};
           final satirlar = (ekstre['satirlar'] as List? ?? []).cast<Map<String, dynamic>>();
           final borc = satirlar.fold<double>(0, (t, x) => t + sayiOf(x['borc']));

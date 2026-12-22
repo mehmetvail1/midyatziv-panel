@@ -33,6 +33,8 @@ Bilgisayarda deneme: `cd app && flutter run -d chrome --dart-define=SUPABASE_URL
 |---|---|
 | 0.1.0 – 0.5.0 | Android uygulaması dönemi (Logo'yu köprü servis üzerinden okuyan sürümler) |
 | 0.6.0 | Supabase bulut veritabanı, kullanıcı girişi, koli/paket/adet birimleri, doğrudan fatura/kasa kaydı, Logo aktarımı |
+| 0.9.0 | Fatura ve cari ekstresi PDF / yazdırma / paylaşma, firma bilgileri (`07_firma.sql`, sonra 03) |
+| 0.8.0 | Yönetim panelinden kullanıcı ekleme / silme, yedek ve Logo aktarımı izinleri |
 | 0.7.0 | Yönetici paneli: roller, kullanıcı izinleri, işlem günlüğü (`06_yonetim.sql`) |
 | 0.6.9 | Geri yükleme düzeltmesi (Supabase WHERE koruması), ana sayfada Yedekleme kutusu |
 | 0.6.8 | Bilgisayara şifreli yedek indirme ve geri yükleme (`05_yedek.sql`), Logo aktarım kontrol raporu |

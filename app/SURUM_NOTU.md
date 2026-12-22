@@ -1,3 +1,13 @@
+## Midyatziv Panel 0.9.0 — Fatura ve ekstre PDF, yazdırma, paylaşma
+
+Veritabanında `07_firma.sql 03_okuma.sql` çalıştırılır (yalnızca fonksiyon; tablo ve veri değişmez).
+
+- **Fatura ve cari ekstresi:** yazdır, PDF indir, PDF paylaş (telefonda WhatsApp vb.), WhatsApp mesajı yaz (özet
+  carinin telefonuna hazır yazılır, gönderen kullanıcıdır). Fatura ekranında ve cari ekranında yazıcı düğmesi.
+- **Firma bilgileri** (Ayarlar > Firma bilgileri, yönetici): unvan, adres, telefon, e-posta, vergi dairesi / no
+  ve alt not belgelerin başında ve altında görünür.
+- Belgeler bilgi amaçlıdır, e-Fatura / e-Arşiv yerine geçmez.
+
 ## Midyatziv Panel 0.8.1 — Sade giriş sayfası
 
 Veritabanı değişmedi.
