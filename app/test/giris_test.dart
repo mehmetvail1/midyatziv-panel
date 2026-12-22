@@ -27,17 +27,15 @@ void main() {
     expect(Bulut.eposta('a@b.com'), 'a@b.com');
   });
 
-  testWidgets('Ayarlardan demo modu açılınca ana sayfaya geçilir', (t) async {
+  testWidgets('Giriş sayfasında yalnızca giriş var, ayarlar ve demo modu yok', (t) async {
     SharedPreferences.setMockInitialValues({'demo2': false, 'sb_url': 'https://ornek.supabase.co', 'sb_anahtar': 'anahtar'});
     await Ayarlar.yukle();
     await t.pumpWidget(const TicariMobil());
     await t.pump();
-    await dokun(t, find.text('Ayarlar / demo modu'));
-    await dokun(t, find.byType(Switch).first);
-    await dokun(t, find.text('Kaydet'));
-    await bekle(t);
-    expect(find.text('Demo modu'), findsOneWidget);
-    expect(find.text('Stok / Ürünler'), findsOneWidget);
+    expect(find.text('Giriş yap'), findsOneWidget);
+    expect(find.text('Ayarlar / demo modu'), findsNothing);
+    expect(find.textContaining('demo'), findsNothing);
+    expect(find.byIcon(Icons.settings), findsNothing);
   });
 
   testWidgets('Ana sayfadan demo modu kapatılınca sayfa yenilemeden giriş ekranına dönülür', (t) async {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../main.dart';
-import 'ayarlar_ekrani.dart';
 
 class GirisEkrani extends StatefulWidget {
   const GirisEkrani({super.key});
@@ -68,8 +67,7 @@ class _GirisEkraniState extends State<GirisEkrani> {
                       color: Colors.amber.shade100,
                       child: const Padding(
                         padding: EdgeInsets.all(12),
-                        child: Text('Bulut bağlantısı ayarlanmamış. Ayarlar\'dan bağlantı bilgilerini girin '
-                            'veya demo modunu açın.'),
+                        child: Text('Sitenin veritabanı bağlantısı eksik. Yöneticiye haber verin.'),
                       ),
                     ),
                   TextField(
@@ -107,15 +105,7 @@ class _GirisEkraniState extends State<GirisEkrani> {
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Text('Giriş yap'),
                   ),
-                  const SizedBox(height: 12),
-                  TextButton.icon(
-                    onPressed: () async {
-                      await Navigator.push(context, MaterialPageRoute(builder: (_) => const AyarlarEkrani()));
-                      oturumDegisti.value++;
-                    },
-                    icon: const Icon(Icons.settings),
-                    label: const Text('Ayarlar / demo modu'),
-                  ),
+                  const SizedBox(height: 16),
                   Text('Sürüm $uygulamaSurumu',
                       textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12)),
                 ]),
