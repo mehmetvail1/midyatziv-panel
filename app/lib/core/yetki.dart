@@ -23,7 +23,7 @@ class Yetki {
     'fiyat_degistir': 'Ürün fiyatlarını değiştirebilir',
     'fatura_iptal': 'Fatura iptal edebilir',
     'fatura_sil': 'Fatura silebilir',
-    'kasa_sil': 'Kasa işlemi silebilir',
+    'kasa_sil': 'Kasa ve çek işlemi silebilir / geri alabilir',
     'yedek_al': 'Bilgisayara yedek alabilir',
     'logo_aktar': 'Logo\'dan veri aktarabilir',
   };

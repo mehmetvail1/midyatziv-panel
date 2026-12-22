@@ -185,7 +185,7 @@ class Api {
     if (m.contains('row-level security')) {
       return 'Bu kullanıcının kayıt yapma yetkisi yok.';
     }
-    if (RegExp(r'(yedek_|logo_kontrol|yonetim_|benim_rolum)').hasMatch(m) &&
+    if (RegExp(r'(yedek_|logo_kontrol|yonetim_|benim_rolum|api_cek_|cek_ekle|cek_islem|cek_geri_al)').hasMatch(m) &&
         (m.contains('Could not find') || m.contains('does not exist') || m.contains('schema cache'))) {
       return 'Bu özellik için veritabanı güncellemesi henüz yapılmamış.';
     }
@@ -222,6 +222,8 @@ class Api {
         return ('api_kasa_liste', {});
       case '/api/ambar':
         return ('api_ambar_liste', {});
+      case '/api/cek':
+        return ('api_cek_liste', {'p_grup': p['grup'] ?? '', 'p_ara': p['ara'] ?? ''});
       case '/api/rapor/ozet':
         return ('api_rapor_ozet', {'p_bas': p['bas'], 'p_bit': p['bit']});
     }
@@ -231,6 +233,8 @@ class Api {
     if (c != null) return ('api_cari_detay', {'p_id': c, 'p_bas': p['bas'], 'p_bit': p['bit']});
     final f = _id(yol, '/api/fatura/');
     if (f != null) return ('api_fatura_detay', {'p_id': f});
+    final ck = _id(yol, '/api/cek/');
+    if (ck != null) return ('api_cek_detay', {'p_id': ck});
     final k = _id(yol, '/api/kasa/');
     if (k != null) return ('api_kasa_detay', {'p_id': k, 'p_bas': p['bas'], 'p_bit': p['bit']});
     throw ApiHatasi('Bilinmeyen adres: $yol');

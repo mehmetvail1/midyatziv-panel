@@ -33,10 +33,20 @@ revoke all on ayar from anon;
 grant select, insert, update, delete on ayar to authenticated;
 
 -- Yedeğe giren tablolar; geri yüklemede bu sırayla yazılır, tersiyle silinir (yabancı anahtarlar).
+-- Çek tabloları 08_cek.sql ile gelir; veritabanında yoksa yedek onlarsız çalışır.
 create or replace function _yedek_tablolari() returns text[]
+language sql stable as $$
+  select array_agg(t order by i)
+    from unnest(array['ambar','urun','urun_birim','fiyat','cari','kasa','fatura','fatura_satir',
+                      'stok_hareket','cek','cek_hareket','kasa_hareket','cari_hareket','numara'])
+         with ordinality u(t, i)
+   where to_regclass('public.' || t) is not null
+$$;
+
+-- Yedekte olmayabilecek tablolar (eski sürümle alınmış yedeklerde boş sayılır)
+create or replace function _yedek_sonradan_gelen() returns text[]
 language sql immutable as $$
-  select array['ambar','urun','urun_birim','fiyat','cari','kasa','fatura','fatura_satir',
-               'stok_hareket','kasa_hareket','cari_hareket','numara']
+  select array['cek','cek_hareket']
 $$;
 
 create or replace function yedek_al() returns jsonb
@@ -87,6 +97,9 @@ begin
     raise exception 'Yedek sitenin daha yeni bir sürümüyle alınmış; önce siteyi güncelleyin';
   end if;
   foreach t in array liste loop
+    if p->'tablolar'->t is null and t = any (_yedek_sonradan_gelen()) then
+      p := jsonb_set(p, array['tablolar', t], '[]');  -- çeklerden önce alınmış yedek
+    end if;
     if jsonb_typeof(p->'tablolar'->t) is distinct from 'array' then
       raise exception 'Yedekte % tablosu eksik', t;
     end if;
@@ -139,7 +152,7 @@ do $$
 declare f text;
 begin
   foreach f in array array['yedek_al()','yedek_indirildi()','yedek_durum()','yedek_geri_yukle(jsonb)',
-                           'logo_kontrol()','_yedek_tablolari()'] loop
+                           'logo_kontrol()','_yedek_tablolari()','_yedek_sonradan_gelen()'] loop
     execute format('revoke all on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);
   end loop;
