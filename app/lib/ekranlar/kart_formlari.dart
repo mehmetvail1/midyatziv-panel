@@ -478,7 +478,6 @@ const _cariAlanlar = [
   ('vergi_dairesi', 'Vergi dairesi', TextInputType.text),
   ('vergi_no', 'Vergi no / TC kimlik no', TextInputType.number),
   ('risk_limiti', 'Risk limiti (₺)', TextInputType.number),
-  ('vade_gun', 'Ödeme vadesi (gün)', TextInputType.number),
   ('aciklama', 'Açıklama', TextInputType.text),
 ];
 
@@ -508,7 +507,6 @@ class _CariFormuState extends State<CariFormu> {
     } else {
       _c['ad']!.text = widget.ilkAd ?? '';
       _c['kod']!.text = _oneriKod = kodOner(_c['ad']!.text);
-      _c['vade_gun']!.text = '30';
       _c['ad']!.addListener(_adDegisti);
     }
   }
@@ -537,7 +535,7 @@ class _CariFormuState extends State<CariFormu> {
           as Map<String, dynamic>;
       for (final a in _cariAlanlar) {
         final v = c[a.$1];
-        _c[a.$1]!.text = (a.$1 == 'risk_limiti' || a.$1 == 'vade_gun') && v != null ? sayiYaz(v) : metin(v);
+        _c[a.$1]!.text = a.$1 == 'risk_limiti' && v != null ? sayiYaz(v) : metin(v);
       }
       _tur = (c['tur'] as num?)?.toInt() ?? 3;
       _aktif = c['aktif'] != false;
@@ -560,9 +558,7 @@ class _CariFormuState extends State<CariFormu> {
         'p': {
           'id': widget.cariId,
           for (final a in _cariAlanlar)
-            a.$1: a.$1 == 'risk_limiti'
-                ? sayiCoz(_c[a.$1]!.text)
-                : (a.$1 == 'vade_gun' ? sayiCoz(_c[a.$1]!.text)?.round() : _c[a.$1]!.text.trim()),
+            a.$1: a.$1 == 'risk_limiti' ? sayiCoz(_c[a.$1]!.text) : _c[a.$1]!.text.trim(),
           'kod': kod,
           'tur': _tur,
           'aktif': _aktif,

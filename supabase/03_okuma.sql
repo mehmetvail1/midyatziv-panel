@@ -118,7 +118,6 @@ begin
   select jsonb_build_object('ref', c.id, 'kod', c.kod, 'ad', c.ad, 'tur', c.tur, 'adres1', c.adres1, 'adres2', c.adres2,
       'ilce', c.ilce, 'sehir', c.sehir, 'tel1', c.tel1, 'tel2', c.tel2, 'eposta', c.eposta, 'vergi_no', c.vergi_no,
       'vergi_dairesi', c.vergi_dairesi, 'risk_limiti', c.risk_limiti, 'aciklama', c.aciklama, 'aktif', c.aktif,
-      'vade_gun', coalesce(c.vade_gun, 30),
       'bakiye', _cari_bakiye(c.id),
       'ekstre', jsonb_build_object('devir', v_devir, 'bas', v_bas, 'bit', v_bit,
         'satirlar', coalesce((select jsonb_agg(jsonb_build_object(
@@ -173,7 +172,7 @@ create or replace function api_fatura_detay(p_id bigint) returns jsonb language 
     'tur_ad', _tur_ad_fatura(f.tur), 'cari_ref', c.id, 'cari_kod', c.kod, 'cari', c.ad, 'vergi_no', c.vergi_no,
     'vergi_dairesi', c.vergi_dairesi, 'brut', f.brut, 'indirim', f.indirim, 'kdv', f.kdv, 'net', f.net,
     'aciklama1', f.aciklama, 'aciklama', f.aciklama, 'ambar', f.ambar_no, 'kdv_dahil', f.kdv_dahil,
-    'nakit_kasa_id', f.nakit_kasa_id, 'iptal', f.iptal, 'vade', f.vade, 'cari_adres',
+    'nakit_kasa_id', f.nakit_kasa_id, 'iptal', f.iptal, 'cari_adres',
     concat_ws(', ', nullif(c.adres1, ''), nullif(c.adres2, ''), nullif(c.ilce, ''), nullif(c.sehir, '')),
     'cari_tel', c.tel1,
     'satirlar', coalesce((select jsonb_agg(jsonb_build_object('tip', 0, 'stok_ref', s.urun_id, 'urun_id', s.urun_id,

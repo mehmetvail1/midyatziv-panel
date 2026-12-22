@@ -49,7 +49,6 @@ class _FaturaFormuState extends State<FaturaFormu> {
   bool _kdvDahil = false;
   bool _pesin = false;
   int? _kasaId;
-  DateTime? _vade; // boşsa veritabanı tarih + carinin vade gününü yazar
   String? _no;
   final _belge = TextEditingController();
   final _aciklama = TextEditingController();
@@ -116,7 +115,6 @@ class _FaturaFormuState extends State<FaturaFormu> {
         _ambar = (f['ambar'] as num?)?.toInt() ?? 0;
         _kdvDahil = f['kdv_dahil'] == true;
         _pesin = f['nakit_kasa_id'] != null;
-        _vade = tarihOf(f['vade']);
         if (_pesin) _kasaId = (f['nakit_kasa_id'] as num).toInt();
         _belge.text = metin(f['belgeno']);
         _aciklama.text = metin(f['aciklama']);
@@ -390,9 +388,6 @@ class _FaturaFormuState extends State<FaturaFormu> {
     String? hata;
     if (_cari == null) hata = 'Cari hesap seçin';
     if (_satirlar.isEmpty) hata ??= 'En az bir satır ekleyin';
-    if (!_pesin && _vade != null && _vade!.isBefore(DateTime(_tarih.year, _tarih.month, _tarih.day))) {
-      hata ??= 'Vade fatura tarihinden önce olamaz';
-    }
     if (_pesin && _kasaId == null) {
       hata ??= _kasalar.isEmpty
           ? 'Tanımlı kasa yok. Kasa ekleyin ya da "Peşin" düğmesini kapatıp veresiye kaydedin.'
@@ -415,7 +410,6 @@ class _FaturaFormuState extends State<FaturaFormu> {
           'aciklama': _aciklama.text.trim(),
           'kdv_dahil': _kdvDahil,
           'nakit_kasa_id': _pesin ? _kasaId : null,
-          'vade': _pesin || _vade == null ? null : isoTarih(_vade!),
           'satirlar': [
             for (final s in _satirlar)
               {
@@ -522,29 +516,6 @@ class _FaturaFormuState extends State<FaturaFormu> {
                 value: _pesin,
                 onChanged: (v) => setState(() => _pesin = v),
               ),
-              if (!_pesin)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(children: [
-                    Expanded(
-                      child: SecimAlani(
-                        etiket: 'Vade (ödeme günü)',
-                        deger: _vade == null ? 'Otomatik: carinin vade günü kadar sonra' : tarih(_vade),
-                        ikon: Icons.event_available,
-                        onTap: () async {
-                          final t = await tarihSec(context, _vade ?? _tarih.add(const Duration(days: 30)));
-                          if (t != null) setState(() => _vade = t);
-                        },
-                      ),
-                    ),
-                    if (_vade != null)
-                      IconButton(
-                        tooltip: 'Vadeyi otomatik yap',
-                        icon: const Icon(Icons.clear),
-                        onPressed: () => setState(() => _vade = null),
-                      ),
-                  ]),
-                ),
               if (_pesin && _kasaYuklendi && _kasalar.isEmpty)
                 Card(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,

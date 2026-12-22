@@ -127,42 +127,7 @@ class CariDetayEkrani extends StatefulWidget {
 class _CariDetayEkraniState extends State<CariDetayEkrani> {
   late DateTimeRange _aralik;
   int _surum = 0;
-  Map<String, dynamic>? _son; // son yüklenen cari + vade (ekstre PDF'i için)
-
-  /// Cari, ekstre ve vade durumu birlikte okunur. Vade fonksiyonu yoksa (veritabanı güncellenmemişse) boş geçilir.
-  Future<Map<String, dynamic>> _yukle() async {
-    final c = await Api.get('/api/cari/${widget.ref}', {
-      'bas': isoTarih(_aralik.start),
-      'bit': isoTarih(_aralik.end),
-    }) as Map<String, dynamic>;
-    Map<String, dynamic>? v;
-    try {
-      v = Map<String, dynamic>.from(await Api.get('/api/vade/${widget.ref}') as Map);
-    } catch (_) {}
-    return {...c, '_vade': v};
-  }
-
-  Future<void> _ekstre() async {
-    final s = _son;
-    if (s == null) return;
-    final firma = await firmaOku();
-    if (!mounted) return;
-    final v = (s['_vade'] as Map?) ?? const {};
-    final unvan = metin(firma['unvan']);
-    await belgeSecenekleri(
-      context,
-      baslik: 'Ekstre: ${metin(s['ad'])}',
-      dosyaAdi: 'ekstre-${metin(s['kod']).replaceAll(RegExp(r'[^A-Za-z0-9-]'), '')}.pdf',
-      olustur: () => ekstrePdf(s, v, firma),
-      telefon: metin(s['tel1']),
-      whatsappMesaj: [
-        'Sayın ${metin(s['ad'])},',
-        '${tarih(DateTime.now())} itibarıyla hesap bakiyeniz ${para(s['bakiye'])}.',
-        if (sayiOf(v['gecikmis']) > 0) 'Vadesi geçen tutar ${para(v['gecikmis'])}.',
-        if (unvan.isNotEmpty) unvan,
-      ].join('\n'),
-    );
-  }
+  Map<String, dynamic>? _son; // son yüklenen cari (ekstre PDF'i için)
 
   @override
   void initState() {
@@ -170,6 +135,26 @@ class _CariDetayEkraniState extends State<CariDetayEkrani> {
     final n = DateTime.now();
     final bugun = DateTime(n.year, n.month, n.day);
     _aralik = DateTimeRange(start: bugun.subtract(const Duration(days: 90)), end: bugun);
+  }
+
+  Future<void> _ekstre() async {
+    final s = _son;
+    if (s == null) return;
+    final firma = await firmaOku();
+    if (!mounted) return;
+    final unvan = metin(firma['unvan']);
+    await belgeSecenekleri(
+      context,
+      baslik: 'Ekstre: ${metin(s['ad'])}',
+      dosyaAdi: 'ekstre-${metin(s['kod']).replaceAll(RegExp(r'[^A-Za-z0-9-]'), '')}.pdf',
+      olustur: () => ekstrePdf(s, firma),
+      telefon: metin(s['tel1']),
+      whatsappMesaj: [
+        'Sayın ${metin(s['ad'])},',
+        '${tarih(DateTime.now())} itibarıyla hesap bakiyeniz ${para(s['bakiye'])}.',
+        if (unvan.isNotEmpty) unvan,
+      ].join('\n'),
+    );
   }
 
   @override
@@ -188,11 +173,12 @@ class _CariDetayEkraniState extends State<CariDetayEkrani> {
       ),
       body: VeriYukleyici<Map<String, dynamic>>(
         key: ValueKey('$_aralik$_surum'),
-        yukle: _yukle,
+        yukle: () async => await Api.get('/api/cari/${widget.ref}', {
+          'bas': isoTarih(_aralik.start),
+          'bit': isoTarih(_aralik.end),
+        }) as Map<String, dynamic>,
         olustur: (c, s, yenile) {
           _son = s;
-          final vade = (s['_vade'] as Map?)?.cast<String, dynamic>();
-          final kalemler = (vade?['kalemler'] as List? ?? []).cast<Map<String, dynamic>>();
           final ekstre = (s['ekstre'] as Map?)?.cast<String, dynamic>() ?? {};
           final satirlar = (ekstre['satirlar'] as List? ?? []).cast<Map<String, dynamic>>();
           final borc = satirlar.fold<double>(0, (t, x) => t + sayiOf(x['borc']));
@@ -219,7 +205,6 @@ class _CariDetayEkraniState extends State<CariDetayEkrani> {
                     BilgiSatiri('Adres', adres),
                     BilgiSatiri('Vergi dairesi', metin(s['vergi_dairesi'])),
                     BilgiSatiri('Vergi no', metin(s['vergi_no'])),
-                    if (vade != null) BilgiSatiri('Vade', '${sayiOf(vade['vade_gun']).toInt()} gün'),
                     const SizedBox(height: 8),
                     Wrap(spacing: 8, runSpacing: 8, children: [
                       FilledButton.icon(
@@ -243,32 +228,6 @@ class _CariDetayEkraniState extends State<CariDetayEkrani> {
                   ]),
                 ),
               ),
-              if (vade != null && kalemler.isNotEmpty) ...[
-                const Baslik('Vade durumu'),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: Row(children: [
-                    _ozet(c, 'Vadesi geçen', vade['gecikmis'], renk: sayiOf(vade['gecikmis']) > 0 ? Colors.red.shade700 : null),
-                    _ozet(c, '7 gün içinde', vade['yaklasan']),
-                    _ozet(c, 'Ödenmemiş', vade['acik']),
-                  ]),
-                ),
-                for (final k in kalemler)
-                  ListTile(
-                    dense: true,
-                    leading: Icon(
-                      sayiOf(k['gecikme_gun']) > 0 ? Icons.warning_amber : Icons.schedule,
-                      color: sayiOf(k['gecikme_gun']) > 0 ? Colors.red.shade700 : Colors.grey,
-                    ),
-                    title: Text(metin(k['no']).isEmpty
-                        ? (k['tur'] == 'acilis' ? 'Devir bakiyesi' : metin(k['tur']))
-                        : metin(k['no'])),
-                    subtitle: Text('Vade ${tarih(k['vade'])}'
-                        '${sayiOf(k['gecikme_gun']) > 0 ? ' • ${sayiOf(k['gecikme_gun']).toInt()} gün geçti' : ''}'),
-                    trailing: Text(para(k['acik']), style: const TextStyle(fontWeight: FontWeight.bold)),
-                    onTap: sayiOf(k['fatura_id']) > 0 ? () => faturaAc(c, (k['fatura_id'] as num).toInt()) : null,
-                  ),
-              ],
               const Baslik('Hesap ekstresi'),
               TarihAraligi(aralik: _aralik, degisti: (r) => setState(() => _aralik = r)),
               Padding(
@@ -313,10 +272,10 @@ class _CariDetayEkraniState extends State<CariDetayEkrani> {
     );
   }
 
-  Widget _ozet(BuildContext c, String ad, dynamic v, {Color? renk}) => Expanded(
+  Widget _ozet(BuildContext c, String ad, dynamic v) => Expanded(
         child: Column(children: [
           Text(ad, style: TextStyle(fontSize: 12, color: Theme.of(c).hintColor)),
-          FittedBox(child: Text(para(v), style: TextStyle(fontWeight: FontWeight.bold, color: renk))),
+          FittedBox(child: Text(para(v), style: const TextStyle(fontWeight: FontWeight.bold))),
         ]),
       );
 }

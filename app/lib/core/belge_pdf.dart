@@ -87,7 +87,6 @@ Future<Uint8List> faturaPdf(Map f, Map firma) async {
       _firmaBasligi(firma, metin(f['tur_ad']).isEmpty ? 'Fatura' : metin(f['tur_ad']), [
         'No: ${metin(f['fisno'])}',
         'Tarih: ${tarih(f['tarih'])}',
-        if (metin(f['vade']).isNotEmpty && f['nakit_kasa_id'] == null) 'Vade: ${tarih(f['vade'])}',
         if (f['nakit_kasa_id'] != null) 'Peşin',
         if (metin(f['belgeno']).isNotEmpty) 'Belge no: ${metin(f['belgeno'])}',
       ]),
@@ -156,12 +155,11 @@ Future<Uint8List> faturaPdf(Map f, Map firma) async {
   return d.save();
 }
 
-/// Cari ekstresi PDF'i. [c] /api/cari/{id} cevabı (ekstre dahil), [v] /api/vade/{id} cevabı.
-Future<Uint8List> ekstrePdf(Map c, Map v, Map firma) async {
+/// Cari ekstresi PDF'i. [c] /api/cari/{id} cevabı (ekstre dahil).
+Future<Uint8List> ekstrePdf(Map c, Map firma) async {
   await _Yazi.yukle();
   final e = (c['ekstre'] as Map?) ?? const {};
   final satirlar = (e['satirlar'] as List? ?? []).cast<Map>();
-  final kalemler = (v['kalemler'] as List? ?? []).cast<Map>();
   final d = pw.Document(theme: _Yazi.tema, title: 'Ekstre ${metin(c['ad'])}', author: metin(firma['unvan']));
   d.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4,
@@ -202,33 +200,8 @@ Future<Uint8List> ekstrePdf(Map c, Map v, Map firma) async {
         alignment: pw.Alignment.centerRight,
         child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
           _toplamSatiri('Güncel bakiye', c['bakiye'], kalin: true),
-          if (sayiOf(v['gecikmis']) > 0) _toplamSatiri('Vadesi geçen', v['gecikmis']),
         ]),
       ),
-      if (kalemler.isNotEmpty) ...[
-        pw.SizedBox(height: 14),
-        pw.Text('Ödenmemiş kalemler', style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 4),
-        _tablo(
-          ['Belge', 'Tarih', 'Vade', 'Gecikme', 'Tutar', 'Kalan'],
-          [
-            for (final k in kalemler)
-              [
-                metin(k['no']).isEmpty ? (k['tur'] == 'acilis' ? 'Devir bakiyesi' : metin(k['tur'])) : metin(k['no']),
-                tarih(k['tarih']),
-                tarih(k['vade']),
-                sayiOf(k['gecikme_gun']) > 0 ? '${miktar(k['gecikme_gun'])} gün' : '',
-                _tl(k['tutar']),
-                _tl(k['acik']),
-              ]
-          ],
-          {
-            0: const pw.FlexColumnWidth(1.6), 1: const pw.FixedColumnWidth(55), 2: const pw.FixedColumnWidth(55),
-            3: const pw.FlexColumnWidth(1), 4: const pw.FlexColumnWidth(1.3), 5: const pw.FlexColumnWidth(1.3),
-          },
-          sagaYasli: {3, 4, 5},
-        ),
-      ],
     ],
   ));
   return d.save();

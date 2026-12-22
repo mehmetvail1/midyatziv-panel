@@ -1,16 +1,12 @@
-## Midyatziv Panel 0.9.0 — Vade takibi, fatura ve ekstre PDF
+## Midyatziv Panel 0.9.0 — Fatura ve ekstre PDF, yazdırma, paylaşma
 
-Veritabanında `07_vade.sql 02_islemler.sql 03_okuma.sql` sırayla çalıştırılır (veri silmez).
+Veritabanında `07_firma.sql 03_okuma.sql` çalıştırılır (yalnızca fonksiyon; tablo ve veri değişmez).
 
-- **Vade:** her carinin ödeme vadesi (gün, varsayılan 30) var; faturanın vadesi tarih + bu gündür, faturada elle
-  de seçilir. Var olan faturalara tarih + 30 gün yazılır.
-- **Vadesi geçen alacaklar:** ödemeler en eski vadeden başlayarak düşülür; kalan ve vadesi geçmiş tutarlar ana
-  sayfada uyarı olarak, "Vadesi geçen alacaklar" ekranında cari cari (en çok geciken üstte) görünür.
-- **Cari ekranı:** vade durumu (vadesi geçen, 7 gün içinde dolacak, ödenmemiş) ve ödenmemiş kalemler ekstrenin
-  üstünde.
-- **Fatura ve ekstre PDF:** yazdır, PDF indir, PDF paylaş (telefonda WhatsApp vb.), WhatsApp mesajı yaz (özet
-  hazır yazılır, gönderen kullanıcıdır). Belgenin başında firma bilgileri (Ayarlar > Firma bilgileri, yönetici)
-  görünür. Belge bilgi amaçlıdır, e-Fatura yerine geçmez.
+- **Fatura ve cari ekstresi:** yazdır, PDF indir, PDF paylaş (telefonda WhatsApp vb.), WhatsApp mesajı yaz (özet
+  carinin telefonuna hazır yazılır, gönderen kullanıcıdır). Fatura ekranında ve cari ekranında yazıcı düğmesi.
+- **Firma bilgileri** (Ayarlar > Firma bilgileri, yönetici): unvan, adres, telefon, e-posta, vergi dairesi / no
+  ve alt not belgelerin başında ve altında görünür.
+- Belgeler bilgi amaçlıdır, e-Fatura / e-Arşiv yerine geçmez.
 
 ## Midyatziv Panel 0.8.1 — Sade giriş sayfası
 

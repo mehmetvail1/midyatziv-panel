@@ -144,7 +144,6 @@ class _FaturaDetayEkraniState extends State<FaturaDetayEkrani> {
       whatsappMesaj: [
         'Sayın ${metin(f['cari'])},',
         '${tarih(f['tarih'])} tarihli ${metin(f['fisno'])} numaralı ${metin(f['tur_ad']).toLowerCase()} tutarı ${para(f['net'])}.',
-        if (f['nakit_kasa_id'] == null && metin(f['vade']).isNotEmpty) 'Vade: ${tarih(f['vade'])}.',
         if (unvan.isNotEmpty) unvan,
       ].join('\n'),
     );
@@ -238,7 +237,6 @@ class _FaturaDetayEkraniState extends State<FaturaDetayEkrani> {
                       child: BilgiSatiri('Cari', '${metin(f['cari_kod'])}  ${metin(f['cari'])}'.trim()),
                     ),
                     BilgiSatiri('Belge no', metin(f['belgeno'])),
-                    if (f['nakit_kasa_id'] == null) BilgiSatiri('Vade', tarih(f['vade'])),
                     BilgiSatiri('Vergi d. / no', [metin(f['vergi_dairesi']), metin(f['vergi_no'])]
                         .where((e) => e.isNotEmpty)
                         .join(' / ')),

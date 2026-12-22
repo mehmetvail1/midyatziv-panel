@@ -45,7 +45,6 @@ declare
   v_ambar     int      := coalesce(nullif(p->>'ambar_no', '')::int, 0);
   v_kdv_dahil boolean  := coalesce((p->>'kdv_dahil')::boolean, false);
   v_kasa      bigint   := nullif(p->>'nakit_kasa_id', '')::bigint;
-  v_vade      date     := nullif(p->>'vade', '')::date;
   s jsonb;
   v_sira int := 0;
   u urun%rowtype;
@@ -61,9 +60,6 @@ begin
   if not exists (select 1 from ambar where no = v_ambar) then raise exception 'Ambar bulunamadı'; end if;
   if v_kasa is not null and not exists (select 1 from kasa where id = v_kasa) then raise exception 'Kasa bulunamadı'; end if;
   if jsonb_array_length(coalesce(p->'satirlar', '[]'::jsonb)) = 0 then raise exception 'Faturada en az bir satır olmalı'; end if;
-  -- vade verilmezse fatura tarihi + carinin vade günü
-  v_vade := coalesce(v_vade, v_tarih + coalesce((select vade_gun from cari where id = v_cari), 30));
-  if v_vade < v_tarih then raise exception 'Vade fatura tarihinden önce olamaz'; end if;
 
   -- stok yönü: alış ve satış iadesi giriş, satış ve alış iadesi çıkış, hizmet faturası stok etkilemez
   v_yon := case when v_tur in (1, 2, 3) then 1 when v_tur in (6, 7, 8) then -1 else 0 end;
@@ -72,14 +68,14 @@ begin
 
   if v_id is null then
     v_no := coalesce(nullif(trim(p->>'no'), ''), yeni_no(fatura_onek(v_tur)));
-    insert into fatura (no, tarih, tur, cari_id, ambar_no, belge_no, aciklama, kdv_dahil, nakit_kasa_id, vade)
+    insert into fatura (no, tarih, tur, cari_id, ambar_no, belge_no, aciklama, kdv_dahil, nakit_kasa_id)
     values (v_no, v_tarih, v_tur, v_cari, v_ambar, nullif(trim(p->>'belge_no'), ''),
-            nullif(trim(p->>'aciklama'), ''), v_kdv_dahil, v_kasa, v_vade)
+            nullif(trim(p->>'aciklama'), ''), v_kdv_dahil, v_kasa)
     returning id into v_id;
   else
     update fatura set tarih = v_tarih, tur = v_tur, cari_id = v_cari, ambar_no = v_ambar,
            belge_no = nullif(trim(p->>'belge_no'), ''), aciklama = nullif(trim(p->>'aciklama'), ''),
-           kdv_dahil = v_kdv_dahil, nakit_kasa_id = v_kasa, vade = v_vade, guncelleme = now()
+           kdv_dahil = v_kdv_dahil, nakit_kasa_id = v_kasa, guncelleme = now()
      where id = v_id and not iptal
     returning no into v_no;
     if not found then raise exception 'Fatura bulunamadı veya iptal edilmiş'; end if;
@@ -331,7 +327,6 @@ begin
          adres2 = nullif(trim(p->>'adres2'), ''), ilce = nullif(trim(p->>'ilce'), ''),
          sehir = nullif(trim(p->>'sehir'), ''), vergi_dairesi = nullif(trim(p->>'vergi_dairesi'), ''),
          vergi_no = nullif(trim(p->>'vergi_no'), ''), risk_limiti = nullif(p->>'risk_limiti', '')::numeric,
-         vade_gun = coalesce(nullif(p->>'vade_gun', '')::int, vade_gun),
          aktif = coalesce((p->>'aktif')::boolean, true), aciklama = nullif(trim(p->>'aciklama'), ''),
          guncelleme = now()
    where id = v_id;
