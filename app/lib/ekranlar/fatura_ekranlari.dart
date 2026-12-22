@@ -4,7 +4,10 @@ import '../core/api.dart';
 import '../core/bicim.dart';
 import '../core/yetki.dart';
 import '../core/widgets.dart';
+import '../core/belge_pdf.dart';
+import 'belge_paylas.dart';
 import 'fatura_formu.dart';
+import 'firma_ekrani.dart';
 import 'yonlendir.dart';
 
 /// [tur]: 'satis', 'alis' veya '' (tümü). [cariRef] verilirse o carinin faturaları.
@@ -124,6 +127,28 @@ class FaturaDetayEkrani extends StatefulWidget {
 class _FaturaDetayEkraniState extends State<FaturaDetayEkrani> {
   int _surum = 0;
   int get ref => widget.ref;
+  Map<String, dynamic>? _f; // son yüklenen fatura (yazdırma / paylaşma için)
+
+  Future<void> _belge() async {
+    final f = _f;
+    if (f == null) return;
+    final firma = await firmaOku();
+    if (!mounted) return;
+    final unvan = metin(firma['unvan']);
+    await belgeSecenekleri(
+      context,
+      baslik: '${metin(f['tur_ad'])} ${metin(f['fisno'])}',
+      dosyaAdi: 'fatura-${metin(f['fisno']).replaceAll(RegExp(r'[^A-Za-z0-9-]'), '')}.pdf',
+      olustur: () => faturaPdf(f, firma),
+      telefon: metin(f['cari_tel']),
+      whatsappMesaj: [
+        'Sayın ${metin(f['cari'])},',
+        '${tarih(f['tarih'])} tarihli ${metin(f['fisno'])} numaralı ${metin(f['tur_ad']).toLowerCase()} tutarı ${para(f['net'])}.',
+        if (f['nakit_kasa_id'] == null && metin(f['vade']).isNotEmpty) 'Vade: ${tarih(f['vade'])}.',
+        if (unvan.isNotEmpty) unvan,
+      ].join('\n'),
+    );
+  }
 
   Future<void> _islem(String secim) async {
     if (secim == 'duzenle') {
@@ -170,6 +195,7 @@ class _FaturaDetayEkraniState extends State<FaturaDetayEkrani> {
       appBar: AppBar(
         title: const Text('Fatura'),
         actions: [
+          IconButton(tooltip: 'Yazdır / paylaş', icon: const Icon(Icons.print), onPressed: _belge),
           PopupMenuButton<String>(
             onSelected: _islem,
             itemBuilder: (_) => [
@@ -187,6 +213,7 @@ class _FaturaDetayEkraniState extends State<FaturaDetayEkrani> {
         key: ValueKey(_surum),
         yukle: () async => await Api.get('/api/fatura/$ref') as Map<String, dynamic>,
         olustur: (c, f, yenile) {
+          _f = f;
           final satirlar = (f['satirlar'] as List? ?? []).cast<Map<String, dynamic>>();
           return RefreshIndicator(
             onRefresh: yenile,
@@ -211,6 +238,7 @@ class _FaturaDetayEkraniState extends State<FaturaDetayEkrani> {
                       child: BilgiSatiri('Cari', '${metin(f['cari_kod'])}  ${metin(f['cari'])}'.trim()),
                     ),
                     BilgiSatiri('Belge no', metin(f['belgeno'])),
+                    if (f['nakit_kasa_id'] == null) BilgiSatiri('Vade', tarih(f['vade'])),
                     BilgiSatiri('Vergi d. / no', [metin(f['vergi_dairesi']), metin(f['vergi_no'])]
                         .where((e) => e.isNotEmpty)
                         .join(' / ')),

@@ -10,6 +10,7 @@ import 'fatura_ekranlari.dart';
 import 'islem_menusu.dart';
 import 'kasa_rapor_ekranlari.dart';
 import 'stok_ekranlari.dart';
+import 'vade_ekrani.dart';
 import 'yedek_ekrani.dart';
 import 'yonetim_ekrani.dart';
 
@@ -104,6 +105,7 @@ class _AnaSayfaState extends State<AnaSayfa> {
               ),
             ),
           if (!demo && Yetki.izin('yedek_al')) _YedekHatirlatma(key: ValueKey('y$_surum'), ac: _ac),
+          _VadeUyari(key: ValueKey('v$_surum'), ac: _ac),
           _BugunOzet(key: ValueKey(_surum), ac: _ac),
           const SizedBox(height: 8),
           GridView.count(
@@ -231,6 +233,35 @@ class _YedekHatirlatma extends StatelessWidget {
             subtitle: const Text('Şifreli yedeği bilgisayarınıza indirmek için dokunun.'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => ac(const YedekEkrani()),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Vadesi geçen alacak varsa ana sayfada uyarı. Veritabanı güncellenmemişse sessiz kalır.
+class _VadeUyari extends StatelessWidget {
+  final Future<void> Function(Widget) ac;
+  const _VadeUyari({super.key, required this.ac});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<dynamic>(
+      future: Api.get('/api/vade'),
+      builder: (c, s) {
+        if (s.connectionState != ConnectionState.done || s.hasError || s.data is! Map) return const SizedBox.shrink();
+        final v = s.data as Map;
+        final n = (v['kayitlar'] as List? ?? []).length;
+        if (sayiOf(v['toplam_gecikmis']) <= 0) return const SizedBox.shrink();
+        return Card(
+          color: Colors.red.shade50,
+          child: ListTile(
+            leading: Icon(Icons.event_busy, color: Colors.red.shade700),
+            title: Text('Vadesi geçen alacak ${para(v['toplam_gecikmis'])}'),
+            subtitle: Text('$n carinin ödemesi gecikti. Görmek için dokunun.'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => ac(const VadeEkrani()),
           ),
         );
       },

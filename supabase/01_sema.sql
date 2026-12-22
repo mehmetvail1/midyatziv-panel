@@ -66,6 +66,7 @@ create table if not exists cari (
   adres1 text, adres2 text, ilce text, sehir text,
   vergi_dairesi text, vergi_no text,
   risk_limiti    numeric(18,2),
+  vade_gun       int default 30,               -- ödeme vadesi (gün, boşsa 30); faturanın vadesi tarih + bu gün
   aktif          boolean not null default true,
   aciklama       text,
   logo_ref       int,
@@ -99,6 +100,7 @@ create table if not exists fatura (
   kdv            numeric(18,2) not null default 0,
   net            numeric(18,2) not null default 0,
   nakit_kasa_id  bigint references kasa,
+  vade           date,                         -- ödeme günü (boşsa fatura tarihi)
   iptal          boolean not null default false,
   logo_no        text,
   olusturma      timestamptz not null default now(),

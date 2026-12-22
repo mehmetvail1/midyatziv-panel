@@ -220,6 +220,8 @@ class Api {
         });
       case '/api/kasa':
         return ('api_kasa_liste', {});
+      case '/api/vade':
+        return ('api_vade_ozet', {});
       case '/api/ambar':
         return ('api_ambar_liste', {});
       case '/api/rapor/ozet':
@@ -231,6 +233,8 @@ class Api {
     if (c != null) return ('api_cari_detay', {'p_id': c, 'p_bas': p['bas'], 'p_bit': p['bit']});
     final f = _id(yol, '/api/fatura/');
     if (f != null) return ('api_fatura_detay', {'p_id': f});
+    final v = _id(yol, '/api/vade/');
+    if (v != null) return ('api_cari_vade', {'p_id': v});
     final k = _id(yol, '/api/kasa/');
     if (k != null) return ('api_kasa_detay', {'p_id': k, 'p_bas': p['bas'], 'p_bit': p['bit']});
     throw ApiHatasi('Bilinmeyen adres: $yol');

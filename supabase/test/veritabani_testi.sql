@@ -172,6 +172,35 @@ select test_hata('geri yükleme: hatalı satır olursa hiçbir şey değişmez',
   $q$select yedek_geri_yukle(jsonb_set((select j from yedek), '{tablolar,fatura_satir}', '[{"id":1}]'))$q$, 'null value');
 select test_esit('geri yükleme: hatadan sonra veriler yerinde', (select n from once where t = 'fatura'), (select count(*) from fatura));
 
+-- ------------------------------------------------------------ vade takibi ve firma bilgileri
+select cari_kaydet('{"kod":"VADE-1","ad":"Vadeli Müşteri","tur":1,"vade_gun":10}') as vc \gset
+select test_esit('carinin vade günü kaydedilir', 10, (api_cari_detay(:vc)->>'vade_gun')::int);
+select fatura_kaydet(jsonb_build_object('tur',8,'tarih',current_date - 40,'cari_id',:vc,'satirlar',
+  jsonb_build_array(jsonb_build_object('urun_id',:urun,'birim','ADET','miktar',10,'fiyat',10,'kdv_orani',0)))) as vf1 \gset
+select test_esit('vade verilmezse tarih + vade günü', 1, (select (vade = tarih + 10)::int from fatura where id = :vf1));
+select test_esit('fatura detayında vade', 1, ((api_fatura_detay(:vf1)->>'vade')::date = current_date - 30)::int);
+select fatura_kaydet(jsonb_build_object('tur',8,'tarih',current_date - 5,'vade',current_date + 3,'cari_id',:vc,'satirlar',
+  jsonb_build_array(jsonb_build_object('urun_id',:urun,'birim','ADET','miktar',5,'fiyat',10,'kdv_orani',0)))) as vf2 \gset
+select test_esit('elle verilen vade kaydedilir', 1, (select (vade = current_date + 3)::int from fatura where id = :vf2));
+select test_hata('vade fatura tarihinden önce olamaz', format($q$select fatura_kaydet(%L)$q$, jsonb_build_object('tur',8,
+  'tarih',current_date,'vade',current_date - 1,'cari_id',:vc,'satirlar',
+  jsonb_build_array(jsonb_build_object('urun_id',:urun,'birim','ADET','miktar',1,'fiyat',10)))), 'Vade');
+select test_esit('ödeme yokken ilk fatura vadesi geçmiş', 100, (api_cari_vade(:vc)->>'gecikmis')::numeric);
+select test_esit('yedi gün içinde dolacak', 50, (api_cari_vade(:vc)->>'yaklasan')::numeric);
+select kasa_islem_kaydet(jsonb_build_object('kasa_id',:kasa,'tur','tahsilat','tarih',current_date,'tutar',30,'cari_id',:vc)) \g /dev/null
+select test_esit('tahsilat en eski vadeden düşer', 70, (api_cari_vade(:vc)->>'gecikmis')::numeric);
+select test_esit('yeni fatura açık kalır', 50, (api_cari_vade(:vc)->>'yaklasan')::numeric);
+select test_esit('açık kalem sayısı', 2, jsonb_array_length(api_cari_vade(:vc)->'kalemler'));
+select test_esit('ilk kalem 30 gün gecikmiş, 70 açık', 1, ((api_cari_vade(:vc)->'kalemler'->0->>'gecikme_gun')::int = 30
+  and (api_cari_vade(:vc)->'kalemler'->0->>'acik')::numeric = 70)::int);
+select test_esit('vadesi geçenler listesinde', 70, (select (x->>'gecikmis')::numeric from jsonb_array_elements(api_vade_ozet()->'kayitlar') x where (x->>'ref')::bigint = :vc));
+select kasa_islem_kaydet(jsonb_build_object('kasa_id',:kasa,'tur','tahsilat','tarih',current_date,'tutar',70,'cari_id',:vc)) \g /dev/null
+select test_esit('borcu ödenince listeden çıkar', 0, (select count(*) from jsonb_array_elements(api_vade_ozet()->'kayitlar') x where (x->>'ref')::bigint = :vc));
+select fatura_iptal(:vf2) \g /dev/null
+select test_esit('iptal edilen fatura açık kalmaz', 0, jsonb_array_length(api_cari_vade(:vc)->'kalemler'));
+select firma_kaydet('{"unvan":"Midyatziv Gıda","telefon":"0482 000 00 00","bilinmeyen":"x","vergi_no":123}') \g /dev/null
+select test_esit('firma bilgileri kaydedilir, yalnızca bilinen metinler', 1, (firma_oku() = '{"unvan":"Midyatziv Gıda","telefon":"0482 000 00 00"}'::jsonb)::int);
+
 -- ------------------------------------------------------------ yönetici paneli ve izinler
 select test_esit('yönetici rolü', 1, (benim_rolum()->>'rol' = 'admin')::int);
 select test_esit('yönetici kullanıcıları görür', 2, (select jsonb_array_length(yonetim_kullanicilar())));
@@ -191,6 +220,8 @@ select test_hata('kullanıcı yedek alamaz', 'select yedek_al()', 'yetkiniz yok'
 select test_hata('kullanıcı geri yükleyemez', $q$select yedek_geri_yukle('{"bicim":"midyatziv-yedek"}')$q$, 'yetkiniz yok');
 select test_hata('kullanıcı Logo aktaramaz (izin verilmedi)', $q$select logo_aktar('{"temizle":false}')$q$, 'Logo aktarımı yetkiniz yok');
 select test_hata('kullanıcı yönetim panelini açamaz', 'select yonetim_kullanicilar()', 'yalnızca yönetici');
+select test_hata('kullanıcı firma bilgisini değiştiremez', $q$select firma_kaydet('{"unvan":"x"}')$q$, 'yalnızca yönetici');
+select test_esit('kullanıcı firma bilgisini okur', 1, ((firma_oku()->>'unvan') = 'Midyatziv Gıda')::int);
 select test_hata('kullanıcı başkasının şifresini değiştiremez', $q$select yonetim_sifre('11111111-1111-1111-1111-111111111111', 'abcdefgh1')$q$, 'yalnızca yönetici');
 select test_esit('kullanıcı işlem günlüğünü göremez', 0, (select count(*) from islem_gunlugu));
 select test_hata('kullanıcı günlüğe yazamaz', $q$insert into islem_gunlugu (tablo, islem) values ('x', 'y')$q$, 'permission denied');
@@ -323,6 +354,8 @@ select test_hata('silinen kullanıcı ikinci kez silinmez', format('select yonet
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false) \g /dev/null
 select test_esit('yabancı yetkili değil', 0, yetkili_mi()::int);
 select test_esit('yabancı cari göremez', 0, (select count(*) from cari));
+select test_esit('yabancı firma bilgisini göremez', 1, (firma_oku() is null)::int);
+select test_esit('yabancı vade listesi boş', 0, jsonb_array_length(api_vade_ozet()->'kayitlar'));
 select test_hata('yabancı yedek alamaz', 'select yedek_al()', 'yetkiniz yok');
 select test_hata('yabancı geri yükleyemez', $q$select yedek_geri_yukle('{"bicim":"midyatziv-yedek"}')$q$, 'yetkiniz yok');
 select test_esit('yabancı yedek durumunu göremez', 1, (yedek_durum() is null)::int);

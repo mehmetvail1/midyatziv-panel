@@ -241,6 +241,17 @@ class DemoVeri {
         k['izinler'] = Map<String, dynamic>.from((p['p_izinler'] as Map?) ?? const {});
         _gunlukYaz('kullanici', 'degistir', '${k['eposta']}: ${k['aktif'] == true ? 'giriş açık' : 'giriş kapalı'}');
         return null;
+      case 'firma_oku':
+        return Map<String, dynamic>.from(_firma);
+      case 'firma_kaydet':
+        const alanlar = {'unvan', 'adres', 'telefon', 'eposta', 'vergi_dairesi', 'vergi_no', 'not'};
+        _firma
+          ..clear()
+          ..addAll({
+            for (final e in ((p['p'] as Map?) ?? p).entries)
+              if (alanlar.contains(e.key) && e.value is String) '${e.key}': '${e.value}'.trim()
+          });
+        return null;
       case 'yonetim_kullanici_ekle':
         final ad = '${p['p_kullanici'] ?? ''}'.trim().toLowerCase();
         final eposta = ad.contains('@') ? ad : '$ad@ticari.app';
@@ -299,6 +310,77 @@ class DemoVeri {
   }
 
   // ------------------------------------------------------------- yönetim
+  static final Map<String, dynamic> _firma = {'unvan': 'Örnek Ticaret', 'telefon': '0482 000 00 00'};
+
+  // ------------------------------------------------------------- vade (07_vade.sql ile aynı hesap)
+  static int _vadeGun(Map c) => (c['vade_gun'] as num?)?.toInt() ?? 30;
+
+  static List<Map<String, dynamic>> _acikKalemler(int cid) {
+    final c = _bul(_cari, cid, 'Cari');
+    final h = _cariH.where((x) => x['cari_id'] == cid).toList();
+    final odenen = h.fold(0.0, (t, x) => t + _d(x['alacak']));
+    final borclar = [
+      for (final x in h.where((x) => _d(x['borc']) > 0))
+        {
+          ...x,
+          'vade': x['fatura_id'] != null
+              ? '${_fatura.firstWhere((f) => f['id'] == x['fatura_id'])['vade'] ?? x['tarih']}'
+              : _gun(DateTime.parse('${x['tarih']}').add(Duration(days: _vadeGun(c)))),
+        }
+    ]..sort((a, b) {
+        final v = '${a['vade']}'.compareTo('${b['vade']}');
+        return v != 0 ? v : _sirala(a).compareTo(_sirala(b));
+      });
+    var kum = 0.0;
+    final bugun = _bugun();
+    final sonuc = <Map<String, dynamic>>[];
+    for (final x in borclar) {
+      kum += _d(x['borc']);
+      if (kum - odenen <= 0) continue;
+      final acik = _y(min(_d(x['borc']), kum - odenen));
+      final gecikme = bugun.difference(DateTime.parse('${x['vade']}')).inDays;
+      sonuc.add({
+        'hareket_id': x['id'], 'tarih': x['tarih'], 'vade': x['vade'], 'no': x['no'], 'tur': x['tur'],
+        'fatura_id': x['fatura_id'], 'tutar': x['borc'], 'acik': acik, 'gecikme_gun': max(0, gecikme),
+      });
+    }
+    return sonuc;
+  }
+
+  static Map<String, dynamic> _cariVade(int cid) {
+    final k = _acikKalemler(cid);
+    final bugun = _gun(_bugun()), hafta = _gun(_bugun().add(const Duration(days: 7)));
+    double top(bool Function(String v) f) => _y(k.where((x) => f('${x['vade']}')).fold(0.0, (t, x) => t + _d(x['acik'])));
+    return {
+      'vade_gun': _vadeGun(_bul(_cari, cid, 'Cari')),
+      'gecikmis': top((v) => v.compareTo(bugun) < 0),
+      'yaklasan': top((v) => v.compareTo(bugun) >= 0 && v.compareTo(hafta) <= 0),
+      'acik': top((_) => true),
+      'kalemler': k,
+    };
+  }
+
+  static Map<String, dynamic> _vadeOzet() {
+    _hazirla();
+    final l = <Map<String, dynamic>>[];
+    var tg = 0.0, ty = 0.0;
+    for (final c in _cari) {
+      final v = _cariVade(c['id'] as int);
+      tg += _d(v['gecikmis']);
+      ty += _d(v['yaklasan']);
+      if (_d(v['gecikmis']) <= 0) continue;
+      final kalemler = (v['kalemler'] as List).cast<Map>();
+      final enEski = kalemler.first['vade'];
+      l.add({
+        'ref': c['id'], 'kod': c['kod'], 'ad': c['ad'], 'tel1': c['tel1'], 'gecikmis': v['gecikmis'],
+        'yaklasan': v['yaklasan'], 'en_eski_vade': enEski,
+        'gecikme_gun': _bugun().difference(DateTime.parse('$enEski')).inDays,
+      });
+    }
+    l.sort((a, b) => _d(b['gecikmis']).compareTo(_d(a['gecikmis'])));
+    return {'toplam_gecikmis': _y(tg), 'toplam_yaklasan': _y(ty), 'kayitlar': l};
+  }
+
   static final List<Map<String, dynamic>> _kullanicilar = [
     {'user_id': 'demo-admin', 'eposta': 'admin@ticari.app', 'rol': 'admin', 'aktif': true, 'izinler': {}},
     {'user_id': 'demo-kullanici', 'eposta': 'kullanici@ticari.app', 'rol': 'kullanici', 'aktif': true, 'izinler': {}},
@@ -424,6 +506,10 @@ class DemoVeri {
     if (satirlarIn.isEmpty) throw Exception('Faturada en az bir satır olmalı');
     final kdvDahil = p['kdv_dahil'] == true;
     final kasaId = p['nakit_kasa_id'];
+    final vade = '${p['vade'] ?? ''}'.isNotEmpty
+        ? '${p['vade']}'
+        : _gun(DateTime.parse(tarih).add(Duration(days: _vadeGun(cari))));
+    if (vade.compareTo(tarih) < 0) throw Exception('Vade fatura tarihinden önce olamaz');
     final yon = [1, 2, 3].contains(tur) ? 1 : ([6, 7, 8].contains(tur) ? -1 : 0);
     final cariBorc = [6, 7, 8, 9].contains(tur);
 
@@ -476,7 +562,7 @@ class DemoVeri {
     final net = _y(tBrut - tInd + tKdv);
     f.addAll({
       'tarih': tarih, 'tur': tur, 'cari_id': cari['id'], 'ambar_no': p['ambar_no'] ?? 0,
-      'belge_no': p['belge_no'], 'aciklama': p['aciklama'], 'kdv_dahil': kdvDahil, 'nakit_kasa_id': kasaId,
+      'belge_no': p['belge_no'], 'aciklama': p['aciklama'], 'kdv_dahil': kdvDahil, 'nakit_kasa_id': kasaId, 'vade': vade,
       'brut': _y(tBrut), 'indirim': _y(tInd), 'kdv': _y(tKdv), 'net': net, 'satirlar': satirlar
     });
     _cariH.add({
@@ -665,7 +751,7 @@ class DemoVeri {
         });
       }
       return {
-        ...c, 'ref': c['id'], 'bakiye': _cariBakiye(cid),
+        ...c, 'ref': c['id'], 'bakiye': _cariBakiye(cid), 'vade_gun': _vadeGun(c),
         'ekstre': {'devir': devir, 'bas': a.$1, 'bit': a.$2, 'satirlar': satirlar}
       };
     }
@@ -701,9 +787,14 @@ class DemoVeri {
       return {
         ..._faturaOzet(f), 'cari_ref': c['id'], 'vergi_no': c['vergi_no'], 'vergi_dairesi': c['vergi_dairesi'],
         'aciklama1': f['aciklama'], 'aciklama': f['aciklama'], 'ambar': f['ambar_no'], 'kdv_dahil': f['kdv_dahil'],
-        'nakit_kasa_id': f['nakit_kasa_id'], 'iptal': f['iptal'], 'satirlar': f['satirlar']
+        'nakit_kasa_id': f['nakit_kasa_id'], 'iptal': f['iptal'], 'satirlar': f['satirlar'], 'vade': f['vade'],
+        'cari_adres': [c['adres1'], c['adres2'], c['ilce'], c['sehir']].where((e) => '${e ?? ''}'.isNotEmpty).join(', '),
+        'cari_tel': c['tel1'],
       };
     }
+    if (yol == '/api/vade') return _vadeOzet();
+    final vid = _id(yol, '/api/vade/');
+    if (vid != null) return _cariVade(vid);
     if (yol == '/api/kasa') {
       return {
         'devami': false,
