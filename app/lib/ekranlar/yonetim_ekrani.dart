@@ -111,6 +111,52 @@ class _KullanicilarState extends State<_Kullanicilar> {
     }
   }
 
+  Future<void> _ekle() async {
+    final r = await showDialog<Map<String, dynamic>>(context: context, builder: (_) => const _YeniKullaniciDialog());
+    if (r == null) return;
+    setState(() => _bekle = true);
+    try {
+      await Api.rpc('yonetim_kullanici_ekle', {'p_kullanici': r['kullanici'], 'p_sifre': r['sifre'], 'p_izinler': r['izinler']});
+      await _yukle();
+      _mesaj('${r['kullanici']} eklendi. Kullanıcı adı ve şifresiyle girebilir.');
+    } catch (e) {
+      _mesaj('Eklenemedi: $e');
+    } finally {
+      if (mounted) setState(() => _bekle = false);
+    }
+  }
+
+  Future<void> _sil(Map<String, dynamic> k) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Kullanıcı silinsin mi?'),
+        content: Text('${k['eposta']} hesabı silinir ve bir daha giremez. Bu geri alınamaz. '
+            'Girdiği faturalar ve kayıtlar silinmez; işlem günlüğünde görünmeye devam eder. '
+            'Yalnızca bir süre girmesin istiyorsanız "Siteye girebilir"i kapatın.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Sil'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    setState(() => _bekle = true);
+    try {
+      await Api.rpc('yonetim_kullanici_sil', {'p_user': k['user_id']});
+      await _yukle();
+      _mesaj('${k['eposta']} silindi.');
+    } catch (e) {
+      _mesaj('Silinemedi: $e');
+    } finally {
+      if (mounted) setState(() => _bekle = false);
+    }
+  }
+
   Widget _kart(Map<String, dynamic> k) {
     final yonetici = k['rol'] == 'admin';
     final aktif = k['aktif'] != false;
@@ -144,16 +190,24 @@ class _KullanicilarState extends State<_Kullanicilar> {
               SwitchListTile(
                 dense: true,
                 title: Text(e.value),
-                value: izinler[e.key] != false,
+                value: izinler[e.key] is bool ? izinler[e.key] as bool : Yetki.varsayilan(e.key),
                 onChanged: _bekle || !aktif ? null : (v) => _kaydet(k, izinler: {...izinler, e.key: v}),
               ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-              child: OutlinedButton.icon(
-                onPressed: _bekle ? null : () => _sifre(k),
-                icon: const Icon(Icons.password),
-                label: const Text('Şifresini değiştir'),
-              ),
+              child: Wrap(spacing: 8, runSpacing: 4, children: [
+                OutlinedButton.icon(
+                  onPressed: _bekle ? null : () => _sifre(k),
+                  icon: const Icon(Icons.password),
+                  label: const Text('Şifresini değiştir'),
+                ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade700),
+                  onPressed: _bekle ? null : () => _sil(k),
+                  icon: const Icon(Icons.person_remove),
+                  label: const Text('Kullanıcıyı sil'),
+                ),
+              ]),
             ),
           ],
         ]),
@@ -174,9 +228,19 @@ class _KullanicilarState extends State<_Kullanicilar> {
       child: ListView(padding: const EdgeInsets.all(12), children: [
         const Padding(
           padding: EdgeInsets.only(bottom: 8),
-          child: Text('Kullanıcının yapamayacağı işleri buradan kapatın. Satış, alış, tahsilat ve kart girişi her zaman açıktır; '
-              'yedek, geri yükleme, Logo aktarımı ve bu panel yalnızca yöneticidedir.'),
+          child: Text('Her kullanıcının neleri yapabileceğini buradan açıp kapatın. Satış, alış, tahsilat ve kart girişi '
+              'her zaman açıktır. Bilgisayara yedek ve Logo aktarımı başta kapalıdır, isterseniz açarsınız; '
+              'yedekten geri yükleme ve bu panel yalnızca yöneticidedir.'),
         ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            onPressed: _bekle ? null : _ekle,
+            icon: const Icon(Icons.person_add),
+            label: const Text('Kullanıcı ekle'),
+          ),
+        ),
+        const SizedBox(height: 8),
         for (final k in _liste!) _kart(k),
       ]),
     );
@@ -349,4 +413,84 @@ class _GunlukState extends State<_Gunluk> {
       ),
     ]);
   }
+}
+
+/// Yeni kullanıcı: kullanıcı adı, şifre (iki kez) ve izinler. {kullanici, sifre, izinler} döndürür.
+class _YeniKullaniciDialog extends StatefulWidget {
+  const _YeniKullaniciDialog();
+  @override
+  State<_YeniKullaniciDialog> createState() => _YeniKullaniciDialogState();
+}
+
+class _YeniKullaniciDialogState extends State<_YeniKullaniciDialog> {
+  final _ad = TextEditingController();
+  final _a = TextEditingController();
+  final _b = TextEditingController();
+  final _izin = {for (final k in Yetki.izinAdlari.keys) k: Yetki.varsayilan(k)};
+  String? _hata;
+
+  @override
+  void dispose() {
+    _ad.dispose();
+    _a.dispose();
+    _b.dispose();
+    super.dispose();
+  }
+
+  void _tamam() {
+    final ad = _ad.text.trim().toLowerCase();
+    String? h;
+    if (ad.isEmpty) {
+      h = 'Kullanıcı adını yazın.';
+    } else if (!RegExp(r'^[a-z0-9._-]+(@[a-z0-9.-]+\.[a-z]{2,})?$').hasMatch(ad)) {
+      h = 'Kullanıcı adında yalnızca İngilizce harf, rakam, nokta, - ve _ olabilir (ör. ali, ali.kaya).';
+    } else if (_a.text.length < 8) {
+      h = 'Şifre en az 8 karakter olmalı.';
+    } else if (_a.text != _b.text) {
+      h = 'Şifreler aynı değil.';
+    }
+    if (h != null) {
+      setState(() => _hata = h);
+      return;
+    }
+    Navigator.pop(context, {'kullanici': ad, 'sifre': _a.text, 'izinler': Map<String, dynamic>.from(_izin)});
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Yeni kullanıcı'),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            TextField(
+                controller: _ad,
+                autofocus: true,
+                decoration: const InputDecoration(
+                    labelText: 'Kullanıcı adı', helperText: 'Girişte bunu yazacak (ör. ali)', border: OutlineInputBorder(), isDense: true)),
+            const SizedBox(height: 10),
+            TextField(
+                controller: _a,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Şifre (en az 8 karakter)', border: OutlineInputBorder(), isDense: true)),
+            const SizedBox(height: 10),
+            TextField(
+                controller: _b,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Şifre (tekrar)', border: OutlineInputBorder(), isDense: true)),
+            const SizedBox(height: 6),
+            for (final e in Yetki.izinAdlari.entries)
+              CheckboxListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(e.value),
+                value: _izin[e.key],
+                onChanged: (v) => setState(() => _izin[e.key] = v ?? false),
+              ),
+            if (_hata != null) Text(_hata!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+          FilledButton(onPressed: _tamam, child: const Text('Ekle')),
+        ],
+      );
 }

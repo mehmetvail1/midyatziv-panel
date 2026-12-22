@@ -89,13 +89,13 @@ class _AyarlarEkraniState extends State<AyarlarEkrani> {
                 subtitle: const Text('Oturum açık'),
               ),
               ListTile(leading: const Icon(Icons.password), title: const Text('Şifre değiştir'), onTap: _sifreDegistir),
-              if (Yetki.yonetici) ListTile(
+              if (Yetki.izin('yedek_al')) ListTile(
                 leading: const Icon(Icons.save_alt),
                 title: const Text('Bilgisayara yedek'),
-                subtitle: const Text('Şifreli yedek indir veya yedekten geri yükle'),
+                subtitle: Text(Yetki.yonetici ? 'Şifreli yedek indir veya yedekten geri yükle' : 'Şifreli yedek indir'),
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const YedekEkrani())),
               ),
-              if (Yetki.yonetici) ListTile(
+              if (Yetki.izin('logo_aktar')) ListTile(
                 leading: const Icon(Icons.upload_file),
                 title: const Text('Logo\'dan veri aktar'),
                 subtitle: const Text('LogoAktarim.exe\'nin ürettiği dosyayı yükleyin'),

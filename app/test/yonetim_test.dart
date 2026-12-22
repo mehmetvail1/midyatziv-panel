@@ -51,6 +51,48 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('Yönetici kullanıcı ekler, yedek izni verir ve siler', (t) async {
+    await uygulamayiAc(t);
+    await dokun(t, find.text('Yönetim'));
+    await dokun(t, find.text('Kullanıcı ekle'));
+    await t.enterText(find.widgetWithText(TextField, 'Kullanıcı adı'), 'ali veli');
+    await t.enterText(find.widgetWithText(TextField, 'Şifre (en az 8 karakter)'), 'Sifre1234');
+    await t.enterText(find.widgetWithText(TextField, 'Şifre (tekrar)'), 'Sifre1234');
+    await dokun(t, find.text('Ekle'));
+    expect(find.textContaining('yalnızca İngilizce harf'), findsOneWidget);
+    await t.enterText(find.widgetWithText(TextField, 'Kullanıcı adı'), 'Ali');
+    await dokun(t, find.widgetWithText(CheckboxListTile, 'Bilgisayara yedek alabilir'));
+    await dokun(t, find.text('Ekle'));
+    expect(find.text('ali eklendi. Kullanıcı adı ve şifresiyle girebilir.'), findsOneWidget);
+    await bul(t, find.text('ali@ticari.app'));
+    expect(find.text('ali@ticari.app'), findsOneWidget);
+    final ali = ((await calistir(t, 'yonetim_kullanicilar', {})) as List).firstWhere((x) => x['eposta'] == 'ali@ticari.app');
+    expect(ali['izinler']['yedek_al'], true);
+    expect(ali['izinler']['logo_aktar'], false);
+
+    final kart = find.ancestor(of: find.text('ali@ticari.app'), matching: find.byType(Card));
+    final sil = find.descendant(of: kart, matching: find.text('Kullanıcıyı sil'));
+    await bul(t, sil);
+    await dokun(t, sil);
+    expect(find.text('Kullanıcı silinsin mi?'), findsOneWidget);
+    await dokun(t, find.widgetWithText(FilledButton, 'Sil'));
+    expect(find.text('ali@ticari.app'), findsNothing);
+    expect(((await calistir(t, 'yonetim_kullanicilar', {})) as List).any((x) => x['eposta'] == 'ali@ticari.app'), isFalse);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Yedek izni verilen kullanıcı Yedekleme\'yi görür, geri yüklemeyi görmez', (t) async {
+    await uygulamayiAc(t);
+    Yetki.rol = 'kullanici';
+    Yetki.izinler = {'yedek_al': true};
+    await geriVeYenile(t);
+    expect(find.text('Yönetim'), findsNothing);
+    await dokun(t, find.text('Yedekleme'));
+    expect(find.text('Yedeği bilgisayara indir'), findsOneWidget);
+    expect(find.text('Yedekten geri yükle'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('Kullanıcı yönetim, yedek ve izni kapalı işlemleri görmez', (t) async {
     await uygulamayiAc(t);
     Yetki.rol = 'kullanici';

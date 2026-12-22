@@ -1,3 +1,15 @@
+## Midyatziv Panel 0.8.0 — Kullanıcı ekleme, silme, yedek ve Logo izinleri
+
+Veritabanında `06_yonetim.sql 02_islemler.sql 05_yedek.sql` yeniden çalıştırılır (veri silmez).
+
+- **Kullanıcı ekle** (Yönetim > Kullanıcılar): kullanıcı adı (ör. ali -> ali@ticari.app), şifre ve izinler.
+  Hesap onaylı açılır, kullanıcı hemen girebilir. Şifre yalnızca bcrypt özetiyle saklanır.
+- **Kullanıcıyı sil:** hesap ve oturumları silinir; girdiği faturalar ve kayıtlar kalır, günlükte görünür.
+  Yönetici hesabı silinmez.
+- **Yeni izinler:** "Bilgisayara yedek alabilir" ve "Logo'dan veri aktarabilir". Başta kapalıdır, yönetici açar.
+  İzni olan kullanıcı ana sayfada Yedekleme'yi, Ayarlar'da Logo aktarımını görür. Yedekten geri yükleme yalnızca
+  yöneticidedir.
+
 ## Midyatziv Panel 0.7.5 — Demo modunda yönetici ekranları gizli
 
 Veritabanı değişmedi.

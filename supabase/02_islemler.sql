@@ -353,7 +353,7 @@ declare
   n_urun int := 0; n_cari int := 0; n_kasa int := 0; n_stok int := 0; n_barkod_atlanan int := 0;
   v_bak numeric;
 begin
-  if not yonetici_mi() then raise exception 'Logo aktarımını yalnızca yönetici yapabilir'; end if;
+  if not izin_var('logo_aktar') then raise exception 'Logo aktarımı yetkiniz yok (yönetici Yönetim panelinden açar)'; end if;
   perform set_config('midyatziv.gunluk_kapali', '1', true);  -- binlerce kart işlem günlüğüne tek tek yazılmasın
   if v_temizle then
     delete from kasa_hareket where tur = 'acilis';

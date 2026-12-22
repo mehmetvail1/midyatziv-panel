@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../core/api.dart';
+import '../core/yetki.dart';
 import '../core/bicim.dart';
 import '../core/yedek_dosyasi.dart';
 
@@ -198,12 +199,15 @@ class _YedekEkraniState extends State<YedekEkrani> {
           icon: const Icon(Icons.download),
           label: const Text('Yedeği bilgisayara indir'),
         ),
-        const SizedBox(height: 10),
-        OutlinedButton.icon(
-          onPressed: mesgul ? null : _geriYukle,
-          icon: const Icon(Icons.restore),
-          label: const Text('Yedekten geri yükle'),
-        ),
+        // Geri yükleme bütün verileri değiştirir; yalnızca yönetici yapar.
+        if (Yetki.yonetici) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: mesgul ? null : _geriYukle,
+            icon: const Icon(Icons.restore),
+            label: const Text('Yedekten geri yükle'),
+          ),
+        ],
         if (_bekle != null) ...[
           const SizedBox(height: 16),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [

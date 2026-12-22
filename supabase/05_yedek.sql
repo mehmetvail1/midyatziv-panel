@@ -16,6 +16,9 @@ begin
   if to_regprocedure('public.yonetici_mi()') is null then
     execute 'create function public.yonetici_mi() returns boolean language sql stable as $f$ select yetkili_mi() $f$';
   end if;
+  if to_regprocedure('public.izin_var(text)') is null then
+    execute 'create function public.izin_var(p text) returns boolean language sql stable as $f$ select yetkili_mi() $f$';
+  end if;
 end $$;
 
 create table if not exists ayar (
@@ -41,7 +44,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare
   t text; v jsonb; tablolar jsonb := '{}'; sayilar jsonb := '{}';
 begin
-  if not yonetici_mi() then raise exception 'Yedek almaya yetkiniz yok'; end if;
+  if not izin_var('yedek_al') then raise exception 'Yedek almaya yetkiniz yok'; end if;
   foreach t in array _yedek_tablolari() loop
     execute format('select coalesce(jsonb_agg(to_jsonb(x) order by %s), ''[]'') from %I x',
                    case t when 'ambar' then 'x.no' when 'numara' then 'x.anahtar' else 'x.id' end, t)
@@ -56,7 +59,7 @@ end $$;
 create or replace function yedek_indirildi() returns timestamptz
 language plpgsql security definer set search_path = public as $$
 begin
-  if not yonetici_mi() then raise exception 'Yetkiniz yok'; end if;
+  if not izin_var('yedek_al') then raise exception 'Yetkiniz yok'; end if;
   insert into ayar (anahtar, deger, guncelleme) values ('son_yerel_yedek', to_jsonb(now()), now())
   on conflict (anahtar) do update set deger = excluded.deger, guncelleme = now();
   return now();
@@ -64,7 +67,7 @@ end $$;
 
 create or replace function yedek_durum() returns jsonb
 language sql stable security definer set search_path = public as $$
-  select case when yonetici_mi() then
+  select case when izin_var('yedek_al') then
     jsonb_build_object('son_yerel_yedek', (select deger from ayar where anahtar = 'son_yerel_yedek'))
   end
 $$;
@@ -120,7 +123,7 @@ end $$;
 -- Logo'dan okuduğu toplamlarla karşılaştırır.
 create or replace function logo_kontrol() returns jsonb
 language sql stable set search_path = public as $$
-  select case when yonetici_mi() then jsonb_build_object(
+  select case when izin_var('logo_aktar') then jsonb_build_object(
     'urun', (select count(*) from urun where logo_ref is not null),
     'cari', (select count(*) from cari where logo_ref is not null),
     'kasa', (select count(*) from kasa where logo_ref is not null),
