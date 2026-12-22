@@ -50,7 +50,7 @@ void main() {
     })) as int;
   }
 
-  testWidgets('Fatura PDF olarak indirilir, WhatsApp mesajı carinin telefonuna hazırlanır', (t) async {
+  testWidgets('Fatura PDF olarak indirilir, WhatsApp ile PDF gönderilir', (t) async {
     await uygulamayiAc(t);
     final c = await cariAc(t, 'PDF-1', tel: '0532 123 45 67');
     final f = await fatura(t, c, 0, 250);
@@ -66,8 +66,11 @@ void main() {
     expect(ascii.decode(sonPdf!.sublist(0, 4)), '%PDF');
 
     await dokun(t, find.byTooltip('Yazdır / paylaş'));
-    await dokun(t, find.text('WhatsApp mesajı yaz'));
+    await dokun(t, find.text('WhatsApp ile PDF gönder'));
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 500)));
+    await bekle(t);
     expect(islemler.last, startsWith('whatsapp:https://wa.me/905321234567?text='));
+    expect(ascii.decode(sonPdf!.sublist(0, 4)), '%PDF'); // WhatsApp'a da PDF gider
     expect(Uri.decodeFull(islemler.last), contains('Sayın Belge PDF-1'));
     expect(t.takeException(), isNull);
   });

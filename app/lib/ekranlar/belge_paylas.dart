@@ -36,6 +36,10 @@ Future<void> belgeSecenekleri(
   String? whatsappMesaj,
   String? telefon,
 }) async {
+  // PDF menü açılırken hazırlanır: telefonda paylaş menüsü dokunuştan hemen sonra açılmalı,
+  // beklerse tarayıcı paylaşmaya izin vermez.
+  final hazir = olustur();
+  hazir.ignore();
   final secim = await showModalBottomSheet<String>(
     context: context,
     showDragHandle: true,
@@ -64,10 +68,8 @@ Future<void> belgeSecenekleri(
         if (whatsappMesaj != null)
           ListTile(
             leading: const Icon(Icons.chat, color: Color(0xFF25D366)),
-            title: const Text('WhatsApp mesajı yaz'),
-            subtitle: Text(BelgeIslemleri.whatsappNo(telefon).isEmpty
-                ? 'Özet hazır yazılır, kişiyi siz seçersiniz'
-                : 'Carinin telefonuna özet hazır yazılır, gönderen sizsiniz'),
+            title: const Text('WhatsApp ile PDF gönder'),
+            subtitle: const Text('Paylaş menüsünden WhatsApp ve kişi seçilir'),
             onTap: () => Navigator.pop(c, 'whatsapp'),
           ),
       ]),
@@ -79,25 +81,17 @@ Future<void> belgeSecenekleri(
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(m)));
 
-  if (secim == 'whatsapp') {
-    final adres = BelgeIslemleri.whatsappAdresi(whatsappMesaj!, tel: telefon);
-    if (BelgeIslemleri.testIcin != null) {
-      await BelgeIslemleri.testIcin!('whatsapp:$adres', Uint8List(0), dosyaAdi);
-      return;
-    }
-    if (!await launchUrl(adres, mode: LaunchMode.externalApplication)) yaz('WhatsApp açılamadı');
-    return;
-  }
-
   Uint8List pdf;
   try {
-    pdf = await olustur();
+    pdf = await hazir;
   } catch (e) {
     yaz('Belge hazırlanamadı: $e');
     return;
   }
+  final waAdresi =
+      whatsappMesaj == null ? null : BelgeIslemleri.whatsappAdresi(whatsappMesaj, tel: telefon);
   if (BelgeIslemleri.testIcin != null) {
-    await BelgeIslemleri.testIcin!(secim, pdf, dosyaAdi);
+    await BelgeIslemleri.testIcin!(secim == 'whatsapp' ? 'whatsapp:$waAdresi' : secim, pdf, dosyaAdi);
     return;
   }
   try {
@@ -107,19 +101,36 @@ Future<void> belgeSecenekleri(
       case 'indir':
         await Printing.sharePdf(bytes: pdf, filename: dosyaAdi);
       case 'paylas':
-        try {
-          await SharePlus.instance.share(ShareParams(
-            files: [XFile.fromData(pdf, name: dosyaAdi, mimeType: 'application/pdf')],
-            fileNameOverrides: [dosyaAdi],
-            title: baslik,
-          ));
-        } catch (_) {
-          // Tarayıcı dosya paylaşmayı desteklemiyorsa (çoğu bilgisayar) PDF indirilir.
+        if (!await _dosyaPaylas(pdf, dosyaAdi, baslik)) {
           await Printing.sharePdf(bytes: pdf, filename: dosyaAdi);
           yaz('Bu tarayıcı paylaşmayı desteklemiyor; PDF indirildi, oradan gönderebilirsiniz.');
+        }
+      case 'whatsapp':
+        // WhatsApp bağlantısı dosya taşıyamaz; PDF telefonun paylaş menüsüyle gönderilir.
+        if (!await _dosyaPaylas(pdf, dosyaAdi, baslik)) {
+          // Bilgisayar: PDF indirilir, WhatsApp özet mesajla açılır, dosya ataçla eklenir.
+          await Printing.sharePdf(bytes: pdf, filename: dosyaAdi);
+          await launchUrl(waAdresi!, mode: LaunchMode.externalApplication);
+          yaz('PDF indirildi. WhatsApp açıldı; indirilen dosyayı ataç düğmesiyle ekleyin.');
         }
     }
   } catch (e) {
     yaz('İşlem yapılamadı: $e');
+  }
+}
+
+/// Telefonun paylaş menüsünü PDF dosyasıyla açar. Tarayıcı dosya paylaşamıyorsa false döner.
+// Metin eklenmez: iPhone'da metin ile dosya birlikte verilince WhatsApp bazen yalnız metni alıyor.
+Future<bool> _dosyaPaylas(Uint8List pdf, String dosyaAdi, String baslik) async {
+  try {
+    await SharePlus.instance.share(ShareParams(
+      files: [XFile.fromData(pdf, name: dosyaAdi, mimeType: 'application/pdf')],
+      fileNameOverrides: [dosyaAdi],
+      title: baslik,
+      downloadFallbackEnabled: false,
+    ));
+    return true; // paylaşıldı ya da kullanıcı vazgeçti
+  } catch (_) {
+    return false;
   }
 }

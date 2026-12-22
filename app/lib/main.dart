@@ -4,12 +4,17 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/api.dart';
+import 'core/geri_tusu.dart';
 import 'ekranlar/ana_sayfa.dart';
 import 'ekranlar/giris_ekrani.dart';
 
-const uygulamaSurumu = '0.9.1';
+const uygulamaSurumu = '0.9.2';
+
+/// Tarayıcının geri tuşunu uygulama içi ekranlara bağlar (yalnız web'de).
+GeriTusu? geriTusu;
 
 Future<void> main() async {
+  geriTusu = GeriTusu.kur(); // tarayıcı geçmişi uygulama başlamadan devralınır
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('tr_TR');
   await Ayarlar.yukle();
@@ -31,6 +36,7 @@ class TicariMobil extends StatelessWidget {
     return MaterialApp(
       title: 'Midyatziv Panel',
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [if (geriTusu != null) geriTusu!],
       locale: const Locale('tr', 'TR'),
       supportedLocales: const [Locale('tr', 'TR')],
       localizationsDelegates: const [
