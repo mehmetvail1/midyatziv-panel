@@ -9,6 +9,10 @@ class Yetki {
 
   static bool get yonetici => rol == 'admin';
 
+  /// Demo modunda rol: kullanıcı. Yedekleme ve Yönetim yalnızca yönetici hesabıyla girilince görünür.
+  /// (Testler yönetici ekranlarını denemek için 'admin' yapar.)
+  static String demoRol = 'kullanici';
+
   /// İzin yazılmamışsa açık sayılır (veritabanıyla aynı kural).
   static bool izin(String ad) => yonetici || izinler[ad] != false;
 
@@ -23,7 +27,7 @@ class Yetki {
   /// (eski davranış).
   static Future<void> yukle() async {
     if (Ayarlar.demo) {
-      rol = 'admin';
+      rol = demoRol;
       aktif = true;
       izinler = const {};
       return;

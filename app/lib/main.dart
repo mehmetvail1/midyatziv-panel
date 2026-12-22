@@ -7,7 +7,7 @@ import 'core/api.dart';
 import 'ekranlar/ana_sayfa.dart';
 import 'ekranlar/giris_ekrani.dart';
 
-const uygulamaSurumu = '0.7.4';
+const uygulamaSurumu = '0.7.5';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

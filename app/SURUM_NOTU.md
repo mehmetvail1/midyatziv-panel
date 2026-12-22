@@ -1,3 +1,10 @@
+## Midyatziv Panel 0.7.5 — Demo modunda yönetici ekranları gizli
+
+Veritabanı değişmedi.
+
+- Demo modu yönetici gibi açılıyor, Yedekleme ve Yönetim kutuları görünüyordu. Artık demo kullanıcı rolüyle açılır;
+  bu iki kutu (ve Ayarlar'daki yönetici satırları) yalnızca admin hesabıyla girilince görünür.
+
 ## Midyatziv Panel 0.7.4 — Kasa işleminden yeni kasa
 
 Veritabanı değişmedi.
