@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ticari_mobil/core/yetki.dart';
+
 import 'yardimci.dart';
 
 /// Her ekranın farklı ekran boyutlarında hatasız (taşma, tür hatası vb.) açıldığını dener.
@@ -11,8 +13,19 @@ void main() {
     'bilgisayar': Size(1280, 800),
   };
 
+  testWidgets('Demo modunda Yedekleme ve Yönetim görünmez', (t) async {
+    await uygulamayiAc(t);
+    expect(find.text('Demo modu'), findsOneWidget);
+    expect(find.text('Stok / Ürünler'), findsOneWidget);
+    expect(find.text('Yedekleme'), findsNothing);
+    expect(find.text('Yönetim'), findsNothing);
+  });
+
   for (final b in boyutlar.entries) {
     testWidgets('Tüm ekranlar açılıyor (${b.key})', (t) async {
+      // Yönetici ekranları da denensin diye demo bu testte yönetici gibi açılır.
+      Yetki.demoRol = 'admin';
+      addTearDown(() => Yetki.demoRol = 'kullanici');
       await uygulamayiAc(t, boyut: b.value);
       expect(find.text('Demo modu'), findsOneWidget);
       expect(find.text('Midyatziv Panel'), findsOneWidget);

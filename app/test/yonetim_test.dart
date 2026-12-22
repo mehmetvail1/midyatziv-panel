@@ -6,7 +6,9 @@ import 'yardimci.dart';
 
 /// Yönetici paneli ve kullanıcı kısıtları (demo veritabanıyla).
 void main() {
+  setUp(() => Yetki.demoRol = 'admin');
   tearDown(() {
+    Yetki.demoRol = 'kullanici';
     Yetki.rol = 'admin';
     Yetki.izinler = const {};
   });
