@@ -6,6 +6,7 @@ import '../core/api.dart';
 import '../core/bicim.dart';
 import '../core/yetki.dart';
 import '../core/widgets.dart';
+import 'cek_ekranlari.dart';
 import 'kart_formlari.dart';
 import 'kasa_formu.dart';
 import 'yonlendir.dart';
@@ -190,12 +191,18 @@ class _KasaDetayEkraniState extends State<KasaDetayEkrani> {
                           faturaAc(c, (h['fatura_ref'] as num).toInt());
                           return;
                         }
+                        if (h['cek_ref'] != null) {
+                          await Navigator.push(c,
+                              MaterialPageRoute(builder: (_) => CekDetayEkrani(ref: (h['cek_ref'] as num).toInt())));
+                          if (mounted) setState(() => _surum++);
+                          return;
+                        }
                         if (h['tur'] == 'acilis' || h['id'] == null) return;
                         final r = await Navigator.push(
                             c, MaterialPageRoute(builder: (_) => KasaFormu(islem: h, kasaId: widget.ref)));
                         if (r != null) setState(() => _surum++);
                       },
-                      onLongPress: h['fatura_ref'] != null || h['id'] == null || !Yetki.izin('kasa_sil') ? null : () => _sil(h),
+                      onLongPress: h['fatura_ref'] != null || h['cek_ref'] != null || h['id'] == null || !Yetki.izin('kasa_sil') ? null : () => _sil(h),
                     ),
                   const SizedBox(height: 24),
                 ]),

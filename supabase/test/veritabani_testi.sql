@@ -327,6 +327,65 @@ select test_esit('silinen kullanıcı verilere erişemez', 0, (select count(*) f
 select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
 select test_hata('silinen kullanıcı ikinci kez silinmez', format('select yonetim_kullanici_sil(%L)', :'ali'), 'Kullanıcı bulunamadı');
 
+-- Çek giriş ve çıkışı (08_cek.sql)
+select cari_kaydet('{"kod":"CEK-M","ad":"Çek müşterisi","tur":1}') as cm \gset
+select cari_kaydet('{"kod":"CEK-T","ad":"Çek tedarikçisi","tur":2}') as ct \gset
+select kasa_ekle('CEK-K', 'Çek kasası') as ck \gset
+select cek_ekle(jsonb_build_object('cari_id',:cm,'cek_no','A-1','banka','Ziraat','kesideci','Ali','vade',current_date+30,'tutar',1000)) as cek1 \gset
+select test_esit('çek girişi müşteriyi alacaklandırır', -1000, _cari_bakiye(:cm));
+select test_esit('çek portföyde', 1, ((select durum from cek where id = :cek1) = 'portfoy')::int);
+select cek_islem(jsonb_build_object('cek_id',:cek1,'islem','ciro','cari_id',:ct)) \g /dev/null
+select test_esit('ciro tedarikçiyi borçlandırır', 1000, _cari_bakiye(:ct));
+select test_hata('ciro edilen çek tahsil edilmez', format('select cek_islem(%L)', jsonb_build_object('cek_id',:cek1,'islem','tahsil','kasa_id',:ck)), 'yapılamaz');
+select cek_islem(jsonb_build_object('cek_id',:cek1,'islem','geri_geldi')) \g /dev/null
+select test_esit('cirodan dönen çek tedarikçi borcunu geri alır', 0, _cari_bakiye(:ct));
+select test_esit('dönen çek portföyde', 1, ((select durum from cek where id = :cek1) = 'portfoy' and (select ciro_cari_id from cek where id = :cek1) is null)::int);
+select cek_islem(jsonb_build_object('cek_id',:cek1,'islem','karsiliksiz')) \g /dev/null
+select test_esit('karşılıksız çek müşteriyi tekrar borçlandırır', 0, _cari_bakiye(:cm));
+select test_hata('karşılıksız çek ciro edilmez', format('select cek_islem(%L)', jsonb_build_object('cek_id',:cek1,'islem','ciro','cari_id',:ct)), 'Karşılıksız');
+select cek_geri_al(:cek1) \g /dev/null
+select test_esit('geri alma: çek portföye döner, müşteri alacağı geri gelir', -1000, _cari_bakiye(:cm)
+  + case when (select durum from cek where id = :cek1) = 'portfoy' then 0 else 99999 end);
+select test_hata('tahsilde kasa zorunlu', format('select cek_islem(%L)', jsonb_build_object('cek_id',:cek1,'islem','tahsil')), 'Kasa seçilmedi');
+select cek_islem(jsonb_build_object('cek_id',:cek1,'islem','tahsil','kasa_id',:ck)) \g /dev/null
+select test_esit('tahsil edilen çek kasaya girer', 1000, (select sum(giris - cikis) from kasa_hareket where kasa_id = :ck));
+select id as cek_kh from kasa_hareket where kasa_id = :ck and cek_hareket_id is not null \gset
+select test_hata('çekten gelen kasa işlemi kasadan silinmez', format('select kasa_islem_sil(%s)', :cek_kh), 'Çekler ekranından');
+select test_hata('çekten gelen kasa işlemi kasadan değişmez', format('select kasa_islem_kaydet(%L)',
+  jsonb_build_object('id',:cek_kh,'tur','gelir','kasa_id',:ck,'tarih',current_date,'tutar',5)), 'Çekler ekranından');
+select test_esit('kasa ekranında çek bağlantısı', :cek1, (select (x->>'cek_ref')::bigint from jsonb_array_elements(api_kasa_detay(:ck)->'satirlar') x limit 1));
+select test_esit('cari ekstresinde çek bağlantısı', 1, (select count(*) from jsonb_array_elements(api_cari_detay(:cm)->'ekstre'->'satirlar') x
+  where (x->>'cek_ref')::bigint = :cek1));
+select test_esit('ekstrede çek adı', 1, (select count(*) from jsonb_array_elements(api_cari_detay(:cm)->'ekstre'->'satirlar') x
+  where x->>'tur_ad' = 'Çek Girişi'));
+select cek_ekle(jsonb_build_object('tur',2,'cari_id',:ct,'cek_no','K-1','banka','Halk','vade',current_date+60,'tutar',500)) as cek2 \gset
+select test_esit('kendi çekimiz tedarikçiyi borçlandırır', 500, _cari_bakiye(:ct));
+select test_hata('kendi çekimiz ciro edilmez', format('select cek_islem(%L)', jsonb_build_object('cek_id',:cek2,'islem','ciro','cari_id',:cm)), 'yapılamaz');
+select cek_islem(jsonb_build_object('cek_id',:cek2,'islem','odendi','kasa_id',:ck)) \g /dev/null
+select test_esit('ödenen kendi çekimiz kasadan çıkar', 500, (select sum(giris - cikis) from kasa_hareket where kasa_id = :ck));
+select test_esit('portföyde çek kalmadı', 0, (api_cek_liste('portfoy')->'toplam'->>'adet')::int);
+select test_esit('kapanan çekler', 2, (api_cek_liste('kapanan')->'toplam'->>'adet')::int);
+select test_esit('çek aramada cari adı', 1, (api_cek_liste('', 'tedarikçi')->'toplam'->>'adet')::int);
+select test_esit('çek detayında hareketler', 4, jsonb_array_length(api_cek_detay(:cek1)->'hareketler'));
+select test_hata('sıfır tutarlı çek', format('select cek_ekle(%L)', jsonb_build_object('cari_id',:cm,'vade',current_date,'tutar',0)), 'sıfırdan büyük');
+select test_hata('vadesiz çek', format('select cek_ekle(%L)', jsonb_build_object('cari_id',:cm,'tutar',10)), 'Vade');
+select yedek_al() as cekli_yedek \gset
+select test_esit('yedekte çekler', 2, jsonb_array_length((:'cekli_yedek'::jsonb)->'tablolar'->'cek'));
+select test_esit('çekler yedekten geri gelir', 2, (yedek_geri_yukle(:'cekli_yedek'::jsonb)->'sayilar'->>'cek')::int);
+select test_esit('geri yüklemeden sonra bakiye aynı', 500, (select sum(giris - cikis) from kasa_hareket where kasa_id = :ck));
+-- çeklerden önce alınmış yedek: çek tabloları ve çek sütunu yok
+select jsonb_set(jsonb_set((:'cekli_yedek'::jsonb) #- '{tablolar,cek}' #- '{tablolar,cek_hareket}',
+  '{tablolar,kasa_hareket}', (select coalesce(jsonb_agg(x - 'cek_hareket_id'), '[]') from jsonb_array_elements((:'cekli_yedek'::jsonb)->'tablolar'->'kasa_hareket') x where x->>'cek_hareket_id' is null)),
+  '{tablolar,cari_hareket}', (select coalesce(jsonb_agg(x - 'cek_hareket_id'), '[]') from jsonb_array_elements((:'cekli_yedek'::jsonb)->'tablolar'->'cari_hareket') x where x->>'cek_hareket_id' is null)) as eski_yedek \gset
+select test_esit('çeklerden önceki yedek de geri yüklenir', 0, (yedek_geri_yukle(:'eski_yedek'::jsonb)->'sayilar'->>'cek')::int);
+select test_esit('çeksiz yedekte çeklerin kasa karşılığı da yok', 0, (select count(*) from kasa_hareket where cek_hareket_id is not null));
+select yedek_geri_yukle(:'cekli_yedek'::jsonb) \g /dev/null
+select cek_geri_al(:cek2) \g /dev/null
+select cek_geri_al(:cek2) \g /dev/null
+select test_esit('ilk işlem geri alınınca çek silinir', 0, (select count(*) from cek where id = :cek2));
+select test_esit('silinen çekin cari ve kasa kayıtları da silinir', 0, _cari_bakiye(:ct)
+  + (select count(*) from kasa_hareket where kasa_id = :ck and cikis > 0));
+
 -- Güvenlik: yetkisiz kullanıcı ve anonim erişim
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false) \g /dev/null
 select test_esit('yabancı yetkili değil', 0, yetkili_mi()::int);
@@ -336,6 +395,8 @@ select test_hata('yabancı yedek alamaz', 'select yedek_al()', 'yetkiniz yok');
 select test_hata('yabancı geri yükleyemez', $q$select yedek_geri_yukle('{"bicim":"midyatziv-yedek"}')$q$, 'yetkiniz yok');
 select test_esit('yabancı yedek durumunu göremez', 1, (yedek_durum() is null)::int);
 select test_hata('yabancı kayıt yapamaz', $q$select cari_kaydet('{"kod":"HACK","ad":"x"}')$q$, 'row-level security');
+select test_esit('yabancı çek göremez', 0, (select count(*) from cek));
+select test_hata('yabancı çek giremez', format('select cek_ekle(%L)', jsonb_build_object('cari_id',1,'vade',current_date,'tutar',5)), 'Cari hesap seçilmedi');
 reset role;
 set role anon;
 select test_hata('anonim okuyamaz', 'select count(*) from cari', 'permission denied');

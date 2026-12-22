@@ -6,6 +6,7 @@ import '../core/yetki.dart';
 import '../main.dart';
 import 'ayarlar_ekrani.dart';
 import 'cari_ekranlari.dart';
+import 'cek_ekranlari.dart';
 import 'fatura_ekranlari.dart';
 import 'islem_menusu.dart';
 import 'kasa_rapor_ekranlari.dart';
@@ -36,6 +37,7 @@ class _AnaSayfaState extends State<AnaSayfa> {
     _Modul('Satış Faturaları', Icons.point_of_sale, Colors.green, () => const FaturaListeEkrani(tur: 'satis')),
     _Modul('Alış Faturaları', Icons.local_shipping, Colors.orange, () => const FaturaListeEkrani(tur: 'alis')),
     _Modul('Kasa', Icons.account_balance_wallet, Colors.brown, () => const KasaListeEkrani()),
+    _Modul('Çekler', Icons.request_quote, Colors.cyan, () => const CekListeEkrani()),
     _Modul('Raporlar', Icons.bar_chart, Colors.purple, () => const RaporEkrani()),
   ];
   static final _yedekModulu = _Modul('Yedekleme', Icons.save_alt, Colors.blueGrey, () => const YedekEkrani());

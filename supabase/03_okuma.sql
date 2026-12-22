@@ -12,7 +12,10 @@ create or replace function _tur_ad_hareket(t text) returns text language sql imm
   select case t when 'tahsilat' then 'Tahsilat' when 'odeme' then 'Ödeme' when 'acilis' then 'Açılış / Devir'
     when 'borc_dekont' then 'Borç Dekontu' when 'alacak_dekont' then 'Alacak Dekontu' when 'masraf' then 'Masraf'
     when 'gelir' then 'Gelir' when 'virman' then 'Virman' when 'sayim' then 'Sayım' when 'transfer' then 'Ambar Transferi'
-    when 'fire' then 'Fire' else initcap(t) end
+    when 'fire' then 'Fire' when 'cek_giris' then 'Çek Girişi' when 'cek_cikis' then 'Çek Çıkışı (kendi çekimiz)'
+    when 'cek_ciro' then 'Çek Cirosu' when 'cek_tahsil' then 'Çek Tahsili' when 'cek_odendi' then 'Çek Ödemesi'
+    when 'cek_karsiliksiz' then 'Karşılıksız Çek' when 'cek_iade' then 'Çek İadesi'
+    when 'cek_geri_geldi' then 'Cirodan Dönen Çek' else initcap(t) end
 $$;
 
 create or replace function _ilk_fiyat(p_urun bigint, p_tur text, p_birim text) returns numeric
@@ -126,12 +129,13 @@ begin
             'isaret', case when h.borc > 0 then 0 else 1 end, 'tutar', h.borc + h.alacak,
             'borc', h.borc, 'alacak', h.alacak, 'fisno', h.no, 'aciklama', h.aciklama,
             'kaynak_ref', h.fatura_id, 'fatura_mi', h.fatura_id is not null and h.tur = 'fatura',
-            'kasa_ref', h.kasa_hareket_id,
+            'kasa_ref', h.kasa_hareket_id, 'cek_ref', ch.cek_id,
             'bakiye', v_devir + h.kum)
           order by h.tarih, h.id)
           from (select *, sum(borc - alacak) over (order by tarih, id) as kum from cari_hareket
                  where cari_id = c.id and tarih between v_bas and v_bit) h
-          left join fatura f on f.id = h.fatura_id), '[]')))
+          left join fatura f on f.id = h.fatura_id
+          left join cek_hareket ch on ch.id = h.cek_hareket_id), '[]')))
     into v from cari c where c.id = p_id;
   return v;
 end $$;
@@ -205,12 +209,13 @@ begin
       'satirlar', coalesce(jsonb_agg(jsonb_build_object('id', h.id, 'tarih', h.tarih, 'trcode', h.tur,
           'tur', h.tur, 'tur_ad', _tur_ad_hareket(h.tur), 'giris', h.giris, 'cikis', h.cikis, 'fisno', h.no,
           'unvan', c.ad, 'cari_id', h.cari_id, 'aciklama', h.aciklama, 'fatura_ref', h.fatura_id,
-          'bakiye', v_devir + h.kum) order by h.tarih, h.id) filter (where h.id is not null), '[]'))
+          'cek_ref', ch.cek_id, 'bakiye', v_devir + h.kum) order by h.tarih, h.id) filter (where h.id is not null), '[]'))
     into v
     from kasa k
     left join (select *, sum(giris - cikis) over (order by tarih, id) as kum
                  from kasa_hareket where kasa_id = p_id and tarih between v_bas and v_bit) h on true
     left join cari c on c.id = h.cari_id
+    left join cek_hareket ch on ch.id = h.cek_hareket_id
    where k.id = p_id
    group by k.id;
   return v;

@@ -5,6 +5,7 @@ import '../core/bicim.dart';
 import '../core/belge_pdf.dart';
 import '../core/widgets.dart';
 import 'belge_paylas.dart';
+import 'cek_ekranlari.dart';
 import 'firma_ekrani.dart';
 import 'kart_formlari.dart';
 import 'islem_menusu.dart';
@@ -262,7 +263,9 @@ class _CariDetayEkraniState extends State<CariDetayEkrani> {
                   ),
                   onTap: h['fatura_mi'] == true && sayiOf(h['kaynak_ref']) > 0
                       ? () => faturaAc(c, (h['kaynak_ref'] as num).toInt())
-                      : null,
+                      : h['cek_ref'] != null
+                          ? () => cekAc(c, (h['cek_ref'] as num).toInt())
+                          : null,
                 ),
               const SizedBox(height: 24),
             ]),

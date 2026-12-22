@@ -30,6 +30,8 @@ class DemoVeri {
   static final List<Map<String, dynamic>> _stokH = [];
   static final List<Map<String, dynamic>> _cariH = [];
   static final List<Map<String, dynamic>> _kasaH = [];
+  static final List<Map<String, dynamic>> _cek = [];
+  static final List<Map<String, dynamic>> _cekH = [];
   static final Map<String, int> _numara = {};
 
   // ----------------------------------------------------------- yardımcılar
@@ -67,7 +69,12 @@ class DemoVeri {
     6: 'Satınalma İade', 7: 'Perakende Satış', 8: 'Toptan Satış', 9: 'Verilen Hizmet',
   };
   static String _hareketAd(String t) =>
-      const {'tahsilat': 'Tahsilat', 'odeme': 'Ödeme', 'acilis': 'Açılış / Devir', 'masraf': 'Masraf', 'gelir': 'Gelir'}[t] ?? t;
+      const {
+        'tahsilat': 'Tahsilat', 'odeme': 'Ödeme', 'acilis': 'Açılış / Devir', 'masraf': 'Masraf', 'gelir': 'Gelir',
+        'cek_giris': 'Çek Girişi', 'cek_cikis': 'Çek Çıkışı (kendi çekimiz)', 'cek_ciro': 'Çek Cirosu',
+        'cek_tahsil': 'Çek Tahsili', 'cek_odendi': 'Çek Ödemesi', 'cek_karsiliksiz': 'Karşılıksız Çek',
+        'cek_iade': 'Çek İadesi', 'cek_geri_geldi': 'Cirodan Dönen Çek',
+      }[t] ?? t;
 
   // ----------------------------------------------------------- örnek veri
   static bool _hazirlandi = false; // örnek veriler yazılırken günlük tutulmaz
@@ -220,9 +227,16 @@ class DemoVeri {
       case 'kasa_islem_sil':
         final h = _kasaH.firstWhere((h) => h['id'] == p['p_id'] && h['fatura_id'] == null,
             orElse: () => throw Exception('Kasa işlemi bulunamadı (faturaya bağlı işlemler faturadan silinir)'));
+        if (h['cek_hareket_id'] != null) throw Exception('Bu kasa işlemi bir çekten geliyor; Çekler ekranından değiştirilir');
         _kasaH.remove(h);
         _cariH.removeWhere((c) => c['kasa_hareket_id'] == h['id']);
         return null;
+      case 'cek_ekle':
+        return _cekEkle(p);
+      case 'cek_islem':
+        return _cekIslem(p);
+      case 'cek_geri_al':
+        return _cekGeriAl(p['p_id'] as int);
       case 'kasa_ekle':
         if (_kasa.any((k) => k['kod'] == p['p_kod'])) throw Exception('Bu kasa kodu zaten var');
         final kid = _yeniId();
@@ -327,7 +341,7 @@ class DemoVeri {
 
   static Map<String, List<Map<String, dynamic>>> get _tablolar => {
         'ambar': _ambar, 'urun': _urun, 'cari': _cari, 'kasa': _kasa, 'fatura': _fatura,
-        'stok_hareket': _stokH, 'cari_hareket': _cariH, 'kasa_hareket': _kasaH,
+        'stok_hareket': _stokH, 'cari_hareket': _cariH, 'kasa_hareket': _kasaH, 'cek': _cek, 'cek_hareket': _cekH,
       };
 
   /// Supabase'deki yedek_al() ile aynı biçim (tablolar demo veritabanının kendi yapısında).
@@ -348,6 +362,9 @@ class DemoVeri {
     if (p['bicim'] != 'midyatziv-yedek' || p['tablolar'] is! Map) throw Exception('Bu bir Midyatziv Panel yedeği değil');
     if (p['demo'] != true) throw Exception('Bu yedek bulut verisinden alınmış; demo modunda geri yüklenemez.');
     final t = Map<String, dynamic>.from(p['tablolar'] as Map);
+    for (final ad in ['cek', 'cek_hareket']) {
+      t[ad] ??= <dynamic>[]; // çeklerden önce alınmış yedek
+    }
     for (final ad in [..._tablolar.keys, 'numara']) {
       if (t[ad] is! List) throw Exception('Yedekte $ad tablosu eksik');
     }
@@ -524,6 +541,7 @@ class DemoVeri {
     if (p['id'] != null) {
       final e = _kasaH.firstWhere((h) => h['id'] == p['id'] && h['fatura_id'] == null,
           orElse: () => throw Exception('Kasa işlemi bulunamadı'));
+      if (e['cek_hareket_id'] != null) throw Exception('Bu kasa işlemi bir çekten geliyor; Çekler ekranından değiştirilir');
       no = e['no'] as String;
       _kasaH.remove(e);
       _cariH.removeWhere((c) => c['kasa_hareket_id'] == e['id']);
@@ -545,6 +563,171 @@ class DemoVeri {
       });
     }
     return kh['id'] as int;
+  }
+
+  // ---------------------------------------------------------------- çek (08_cek.sql ile aynı kurallar)
+  static const _cekDurumAd = {
+    'portfoy': 'Portföyde', 'ciro': 'Ciro edildi', 'tahsil': 'Tahsil edildi', 'karsiliksiz': 'Karşılıksız',
+    'iade': 'İade edildi', 'odenecek': 'Ödenecek', 'odendi': 'Ödendi',
+  };
+  static const _cekIslemAd = {
+    'giris': 'Çek girişi', 'cikis': 'Kendi çekimiz verildi', 'ciro': 'Ciro edildi', 'tahsil': 'Tahsil edildi',
+    'odendi': 'Ödendi', 'karsiliksiz': 'Karşılıksız', 'iade': 'İade', 'geri_geldi': 'Cirodan geri geldi',
+  };
+
+  static int? _cekRef(Map x) {
+    final h = x['cek_hareket_id'];
+    if (h == null) return null;
+    return _cekH.firstWhere((c) => c['id'] == h, orElse: () => {'cek_id': null})['cek_id'] as int?;
+  }
+
+  static Map<String, dynamic> _cekJson(Map c) => {
+        'ref': c['id'], 'no': c['no'], 'tur': c['tur'], 'tur_ad': c['tur'] == 1 ? 'Müşteri çeki' : 'Kendi çekimiz',
+        'cek_no': c['cek_no'], 'banka': c['banka'], 'kesideci': c['kesideci'], 'vade': c['vade'], 'tutar': c['tutar'],
+        'durum': c['durum'], 'durum_ad': _cekDurumAd[c['durum']], 'aciklama': c['aciklama'],
+        'cari_ref': c['cari_id'], 'cari': _bul(_cari, c['cari_id'], 'Cari')['ad'],
+        'ciro_cari_ref': c['ciro_cari_id'],
+        'ciro_cari': c['ciro_cari_id'] == null ? null : _bul(_cari, c['ciro_cari_id'], 'Cari')['ad'],
+      };
+
+  static String? _bosIse(dynamic v) {
+    final s = '${v ?? ''}'.trim();
+    return s.isEmpty ? null : s;
+  }
+
+  static void _cekHareketYaz(Map c, String tarih, String islem, int? cari, int? kasa, String? onceki, int? oncekiCiro,
+      String? acik, {double borc = 0, double alacak = 0, double giris = 0, double cikis = 0}) {
+    final h = {
+      'id': _yeniId(), 'cek_id': c['id'], 'tarih': tarih, 'islem': islem, 'cari_id': cari, 'kasa_id': kasa,
+      'onceki_durum': onceki, 'onceki_ciro': oncekiCiro, 'aciklama': acik,
+    };
+    _cekH.add(h);
+    if (cari != null && (borc > 0 || alacak > 0)) {
+      _cariH.add({
+        'id': _yeniId(), 'tarih': tarih, 'cari_id': cari, 'tur': 'cek_$islem', 'borc': borc, 'alacak': alacak,
+        'no': c['no'], 'cek_hareket_id': h['id'],
+        'aciklama': acik ?? ['Çek', c['cek_no'], c['banka'], 'vade ${c['vade']}'].where((e) => e != null).join(' '),
+      });
+    }
+    if (kasa != null && (giris > 0 || cikis > 0)) {
+      _kasaH.add({
+        'id': _yeniId(), 'no': c['no'], 'tarih': tarih, 'kasa_id': kasa, 'tur': 'cek_$islem', 'giris': giris,
+        'cikis': cikis, 'cari_id': c['cari_id'], 'fatura_id': null, 'cek_hareket_id': h['id'],
+        'aciklama': acik ?? ['Çek', c['cek_no'], c['banka']].where((e) => e != null).join(' '),
+      });
+    }
+  }
+
+  static int _cekEkle(Map<String, dynamic> p) {
+    final tur = (p['tur'] as num?)?.toInt() ?? 1;
+    if (tur != 1 && tur != 2) throw Exception('Çek türü geçersiz');
+    if (p['cari_id'] == null || !_cari.any((c) => c['id'] == p['cari_id'])) throw Exception('Cari hesap seçilmedi');
+    if (_bosIse(p['vade']) == null) throw Exception('Vade tarihi zorunlu');
+    final tutar = _y(_d(p['tutar']));
+    if (tutar <= 0) throw Exception('Tutar sıfırdan büyük olmalı');
+    final tarih = _bosIse(p['tarih']) ?? _gun(_bugun());
+    final acik = _bosIse(p['aciklama']);
+    final c = <String, dynamic>{
+      'id': _yeniId(), 'no': _no('CK'), 'tur': tur, 'cek_no': _bosIse(p['cek_no']), 'banka': _bosIse(p['banka']),
+      'kesideci': _bosIse(p['kesideci']), 'vade': p['vade'], 'tutar': tutar, 'cari_id': p['cari_id'],
+      'ciro_cari_id': null, 'durum': tur == 1 ? 'portfoy' : 'odenecek', 'aciklama': acik,
+    };
+    _cek.add(c);
+    if (tur == 1) {
+      _cekHareketYaz(c, tarih, 'giris', c['cari_id'] as int, null, null, null, acik, alacak: tutar);
+    } else {
+      _cekHareketYaz(c, tarih, 'cikis', c['cari_id'] as int, null, null, null, acik, borc: tutar);
+    }
+    return c['id'] as int;
+  }
+
+  static int _cekIslem(Map<String, dynamic> p) {
+    final c = _bul(_cek, p['cek_id'], 'Çek');
+    final islem = '${p['islem']}';
+    final tarih = _bosIse(p['tarih']) ?? _gun(_bugun());
+    final acik = _bosIse(p['aciklama']);
+    final kasa = p['kasa_id'] as int?;
+    final cari = p['cari_id'] as int?;
+    final tutar = _d(c['tutar']);
+    final tur = c['tur'], durum = c['durum'] as String, ciro = c['ciro_cari_id'] as int?;
+    if ((islem == 'tahsil' || islem == 'odendi') && (kasa == null || !_kasa.any((k) => k['id'] == kasa))) {
+      throw Exception('Kasa seçilmedi');
+    }
+    if (islem == 'ciro' && tur == 1 && durum == 'portfoy') {
+      if (cari == null || !_cari.any((x) => x['id'] == cari)) throw Exception('Cari hesap seçilmedi');
+      if (cari == c['cari_id']) throw Exception('Çek, alındığı cariye ciro edilemez; iade seçin');
+      _cekHareketYaz(c, tarih, 'ciro', cari, null, durum, ciro, acik, borc: tutar);
+      c['durum'] = 'ciro';
+      c['ciro_cari_id'] = cari;
+    } else if (islem == 'tahsil' && tur == 1 && durum == 'portfoy') {
+      _cekHareketYaz(c, tarih, 'tahsil', null, kasa, durum, ciro, acik, giris: tutar);
+      c['durum'] = 'tahsil';
+    } else if ((islem == 'karsiliksiz' || islem == 'iade') && tur == 1 && durum == 'portfoy') {
+      _cekHareketYaz(c, tarih, islem, c['cari_id'] as int, null, durum, ciro, acik, borc: tutar);
+      c['durum'] = islem;
+    } else if (islem == 'geri_geldi' && tur == 1 && durum == 'ciro') {
+      _cekHareketYaz(c, tarih, 'geri_geldi', ciro, null, durum, ciro, acik, alacak: tutar);
+      c['durum'] = 'portfoy';
+      c['ciro_cari_id'] = null;
+    } else if (islem == 'odendi' && tur == 2 && durum == 'odenecek') {
+      _cekHareketYaz(c, tarih, 'odendi', null, kasa, durum, ciro, acik, cikis: tutar);
+      c['durum'] = 'odendi';
+    } else if (islem == 'iade' && tur == 2 && durum == 'odenecek') {
+      _cekHareketYaz(c, tarih, 'iade', c['cari_id'] as int, null, durum, ciro, acik, alacak: tutar);
+      c['durum'] = 'iade';
+    } else {
+      throw Exception('Bu çek için bu işlem yapılamaz (çekin durumu: ${_cekDurumAd[durum]})');
+    }
+    return c['id'] as int;
+  }
+
+  static void _cekHareketSil(int h) {
+    _cekH.removeWhere((x) => x['id'] == h);
+    _cariH.removeWhere((x) => x['cek_hareket_id'] == h);
+    _kasaH.removeWhere((x) => x['cek_hareket_id'] == h);
+  }
+
+  static void _cekGeriAl(int id) {
+    final c = _bul(_cek, id, 'Çek');
+    final hl = _cekH.where((h) => h['cek_id'] == id).toList();
+    if (hl.isEmpty) throw Exception('Çek bulunamadı');
+    final h = hl.last;
+    if (h['onceki_durum'] == null) {
+      for (final x in hl) {
+        _cekHareketSil(x['id'] as int);
+      }
+      _cek.remove(c);
+    } else {
+      _cekHareketSil(h['id'] as int);
+      c['durum'] = h['onceki_durum'];
+      c['ciro_cari_id'] = h['onceki_ciro'];
+    }
+  }
+
+  static Map<String, dynamic> _cekListe(String grup, String ara) {
+    final a = ara.toLowerCase();
+    final l = _cek.where((c) {
+      final d = c['durum'];
+      final grupta = switch (grup) {
+        'portfoy' => d == 'portfoy',
+        'verilen' => d == 'ciro' || d == 'odenecek',
+        'kapanan' => ['tahsil', 'odendi', 'karsiliksiz', 'iade'].contains(d),
+        _ => true,
+      };
+      if (!grupta) return false;
+      if (a.isEmpty) return true;
+      final j = _cekJson(c);
+      return ['no', 'cek_no', 'banka', 'kesideci', 'cari', 'ciro_cari'].any((k) => '${j[k] ?? ''}'.toLowerCase().contains(a));
+    }).toList()
+      ..sort((x, y) => grup == 'kapanan'
+          ? '${y['vade']}'.compareTo('${x['vade']}')
+          : '${x['vade']}'.compareTo('${y['vade']}'));
+    double top(String d) => _cek.where((c) => c['durum'] == d).fold(0.0, (t, c) => t + _d(c['tutar']));
+    return {
+      'kayitlar': [for (final c in l.take(300)) _cekJson(c)],
+      'toplam': {'adet': l.length, 'tutar': l.fold(0.0, (t, c) => t + _d(c['tutar']))},
+      'ozet': {'portfoy': top('portfoy'), 'ciro': top('ciro'), 'odenecek': top('odenecek')},
+    };
   }
 
   // -------------------------------------------------------------- okuma
@@ -674,7 +857,8 @@ class DemoVeri {
           ...x, 'trcode': x['tur'],
           'tur_ad': x['tur'] == 'fatura' ? _faturaAd[f!['tur']] : _hareketAd(x['tur'] as String),
           'isaret': _d(x['borc']) > 0 ? 0 : 1, 'tutar': _d(x['borc']) + _d(x['alacak']), 'fisno': x['no'],
-          'kaynak_ref': x['fatura_id'], 'fatura_mi': x['tur'] == 'fatura', 'kasa_ref': x['kasa_hareket_id'], 'bakiye': b
+          'kaynak_ref': x['fatura_id'], 'fatura_mi': x['tur'] == 'fatura', 'kasa_ref': x['kasa_hareket_id'],
+          'cek_ref': _cekRef(x), 'bakiye': b
         });
       }
       return {
@@ -719,6 +903,22 @@ class DemoVeri {
         'cari_tel': c['tel1'],
       };
     }
+    if (yol == '/api/cek') return _cekListe(p['grup'] ?? '', ara);
+    final ckid = _id(yol, '/api/cek/');
+    if (ckid != null) {
+      final c = _bul(_cek, ckid, 'Çek');
+      return {
+        ..._cekJson(c),
+        'hareketler': [
+          for (final h in _cekH.where((h) => h['cek_id'] == ckid))
+            {
+              'id': h['id'], 'tarih': h['tarih'], 'islem': h['islem'], 'islem_ad': _cekIslemAd[h['islem']],
+              'cari': h['cari_id'] == null ? null : _bul(_cari, h['cari_id'], 'Cari')['ad'],
+              'kasa': h['kasa_id'] == null ? null : _bul(_kasa, h['kasa_id'], 'Kasa')['ad'], 'aciklama': h['aciklama'],
+            }
+        ],
+      };
+    }
     if (yol == '/api/kasa') {
       return {
         'devami': false,
@@ -742,7 +942,7 @@ class DemoVeri {
         final cari = x['cari_id'] == null ? null : _bul(_cari, x['cari_id'], 'Cari');
         satirlar.add({
           ...x, 'trcode': x['tur'], 'tur_ad': _hareketAd(x['tur'] as String), 'fisno': x['no'], 'unvan': cari?['ad'],
-          'fatura_ref': x['fatura_id'], 'bakiye': b
+          'fatura_ref': x['fatura_id'], 'cek_ref': _cekRef(x), 'bakiye': b
         });
       }
       return {

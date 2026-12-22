@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'cek_ekranlari.dart';
 import 'fatura_formu.dart';
 import 'kart_formlari.dart';
 import 'kasa_formu.dart';
@@ -30,6 +31,8 @@ Future<bool?> yeniIslemMenusu(BuildContext context, {Map<String, dynamic>? cari}
           oge(c, Icons.undo, Colors.red, 'Satış iade faturası', () => FaturaFormu(trcode: 3, cari: cari)),
           oge(c, Icons.south_west, Colors.teal, 'Tahsilat', () => KasaFormu(tur: 'tahsilat', cari: cari)),
           oge(c, Icons.north_east, Colors.brown, 'Ödeme', () => KasaFormu(tur: 'odeme', cari: cari)),
+          oge(c, Icons.call_received, Colors.cyan.shade700, 'Çek girişi (müşteriden)', () => CekFormu(tur: 1, cari: cari)),
+          oge(c, Icons.call_made, Colors.deepOrange, 'Kendi çekimizi ver', () => CekFormu(tur: 2, cari: cari)),
           if (cari == null) ...[
             oge(c, Icons.receipt, Colors.blueGrey, 'Masraf / gelir', () => const KasaFormu(tur: 'masraf')),
             oge(c, Icons.add_box, Colors.indigo, 'Yeni ürün', () => const UrunFormu()),
