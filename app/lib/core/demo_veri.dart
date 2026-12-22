@@ -241,6 +241,28 @@ class DemoVeri {
         k['izinler'] = Map<String, dynamic>.from((p['p_izinler'] as Map?) ?? const {});
         _gunlukYaz('kullanici', 'degistir', '${k['eposta']}: ${k['aktif'] == true ? 'giriş açık' : 'giriş kapalı'}');
         return null;
+      case 'yonetim_kullanici_ekle':
+        final ad = '${p['p_kullanici'] ?? ''}'.trim().toLowerCase();
+        final eposta = ad.contains('@') ? ad : '$ad@ticari.app';
+        if (!RegExp(r'^[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}$').hasMatch(eposta)) {
+          throw Exception('Kullanıcı adı yalnızca harf (Türkçe harfsiz), rakam, nokta, - ve _ içerebilir');
+        }
+        if ('${p['p_sifre'] ?? ''}'.length < 8) throw Exception('Şifre en az 8 karakter olmalı');
+        if (_kullanicilar.any((x) => x['eposta'] == eposta)) throw Exception('Bu kullanıcı adı zaten var: $eposta');
+        final izin = <String, dynamic>{
+          for (final e in ((p['p_izinler'] as Map?) ?? const {}).entries)
+            if (e.value is bool) '${e.key}': e.value
+        };
+        final uid = 'demo-${_yeniId()}';
+        _kullanicilar.add({'user_id': uid, 'eposta': eposta, 'rol': 'kullanici', 'aktif': true, 'izinler': izin});
+        _gunlukYaz('kullanici', 'ekle', '$eposta: kullanıcı eklendi');
+        return uid;
+      case 'yonetim_kullanici_sil':
+        final k = _kullanicilar.firstWhere((x) => x['user_id'] == p['p_user'] && x['rol'] == 'kullanici',
+            orElse: () => throw Exception('Kullanıcı bulunamadı (yönetici hesabı silinmez)'));
+        _kullanicilar.remove(k);
+        _gunlukYaz('kullanici', 'sil', '${k['eposta']}: kullanıcı silindi');
+        return null;
       case 'yonetim_sifre':
         if ('${p['p_sifre'] ?? ''}'.length < 8) throw Exception('Şifre en az 8 karakter olmalı');
         final k = _kullanicilar.firstWhere((x) => x['user_id'] == p['p_user'] && x['rol'] == 'kullanici',

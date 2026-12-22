@@ -13,14 +13,19 @@ class Yetki {
   /// (Testler yönetici ekranlarını denemek için 'admin' yapar.)
   static String demoRol = 'kullanici';
 
-  /// İzin yazılmamışsa açık sayılır (veritabanıyla aynı kural).
-  static bool izin(String ad) => yonetici || izinler[ad] != false;
+  /// Kullanıcıda izin yazılmamışsa: günlük işler açık, yedek alma ve Logo aktarımı kapalı (veritabanıyla aynı kural).
+  static const kapaliBaslayan = {'yedek_al', 'logo_aktar'};
+  static bool varsayilan(String ad) => !kapaliBaslayan.contains(ad);
+
+  static bool izin(String ad) => yonetici || (izinler[ad] is bool ? izinler[ad] as bool : varsayilan(ad));
 
   static const izinAdlari = {
     'fiyat_degistir': 'Ürün fiyatlarını değiştirebilir',
     'fatura_iptal': 'Fatura iptal edebilir',
     'fatura_sil': 'Fatura silebilir',
     'kasa_sil': 'Kasa işlemi silebilir',
+    'yedek_al': 'Bilgisayara yedek alabilir',
+    'logo_aktar': 'Logo\'dan veri aktarabilir',
   };
 
   /// Rolü veritabanından okur. Veritabanı henüz 06_yonetim.sql ile güncellenmemişse herkes yönetici sayılır

@@ -38,10 +38,9 @@ class _AnaSayfaState extends State<AnaSayfa> {
     _Modul('Kasa', Icons.account_balance_wallet, Colors.brown, () => const KasaListeEkrani()),
     _Modul('Raporlar', Icons.bar_chart, Colors.purple, () => const RaporEkrani()),
   ];
-  static final _yoneticiModulleri = [
-    _Modul('Yedekleme', Icons.save_alt, Colors.blueGrey, () => const YedekEkrani()),
-    _Modul('Yönetim', Icons.admin_panel_settings, Colors.red, () => const YonetimEkrani()),
-  ];
+  static final _yedekModulu = _Modul('Yedekleme', Icons.save_alt, Colors.blueGrey, () => const YedekEkrani());
+  static final _yonetimModulu =
+      _Modul('Yönetim', Icons.admin_panel_settings, Colors.red, () => const YonetimEkrani());
 
   @override
   void initState() {
@@ -104,7 +103,7 @@ class _AnaSayfaState extends State<AnaSayfa> {
                 subtitle: Text('Örnek verilerle çalışıyor; yaptığınız kayıtlar saklanmaz.'),
               ),
             ),
-          if (!demo && Yetki.yonetici) _YedekHatirlatma(key: ValueKey('y$_surum'), ac: _ac),
+          if (!demo && Yetki.izin('yedek_al')) _YedekHatirlatma(key: ValueKey('y$_surum'), ac: _ac),
           _BugunOzet(key: ValueKey(_surum), ac: _ac),
           const SizedBox(height: 8),
           GridView.count(
@@ -115,7 +114,7 @@ class _AnaSayfaState extends State<AnaSayfa> {
             crossAxisSpacing: 10,
             childAspectRatio: 1.5,
             children: [
-              for (final m in [..._moduller, if (Yetki.yonetici) ..._yoneticiModulleri])
+              for (final m in [..._moduller, if (Yetki.izin('yedek_al')) _yedekModulu, if (Yetki.yonetici) _yonetimModulu])
                 Card(
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(

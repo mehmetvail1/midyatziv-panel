@@ -189,7 +189,7 @@ select test_esit('kullanıcı rolü', 1, (benim_rolum()->>'rol' = 'kullanici')::
 select test_esit('kullanıcı verilere erişir', 1, ((select count(*) from cari) > 0)::int);
 select test_hata('kullanıcı yedek alamaz', 'select yedek_al()', 'yetkiniz yok');
 select test_hata('kullanıcı geri yükleyemez', $q$select yedek_geri_yukle('{"bicim":"midyatziv-yedek"}')$q$, 'yetkiniz yok');
-select test_hata('kullanıcı Logo aktaramaz', $q$select logo_aktar('{"temizle":false}')$q$, 'yalnızca yönetici');
+select test_hata('kullanıcı Logo aktaramaz (izin verilmedi)', $q$select logo_aktar('{"temizle":false}')$q$, 'Logo aktarımı yetkiniz yok');
 select test_hata('kullanıcı yönetim panelini açamaz', 'select yonetim_kullanicilar()', 'yalnızca yönetici');
 select test_hata('kullanıcı başkasının şifresini değiştiremez', $q$select yonetim_sifre('11111111-1111-1111-1111-111111111111', 'abcdefgh1')$q$, 'yalnızca yönetici');
 select test_esit('kullanıcı işlem günlüğünü göremez', 0, (select count(*) from islem_gunlugu));
@@ -263,6 +263,61 @@ select yonetim_kullanici_ayarla(:'kullanici', true, '{}') \g /dev/null
 select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
 select test_esit('yeniden açılan hesap izinleri varsayılan (açık)', 1, izin_var('fatura_iptal')::int);
 select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
+
+-- yönetici kullanıcıya yedek ve Logo izni verir
+select yonetim_kullanici_ayarla(:'kullanici', true, '{"yedek_al":true}') \g /dev/null
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
+select test_esit('izin verilince kullanıcı yedek alır', 1, ((yedek_al()->>'bicim') = 'midyatziv-yedek')::int);
+select test_esit('izin verilince yedek durumu görünür', 1, (yedek_durum() is not null)::int);
+select test_hata('yedek izni geri yüklemeyi açmaz', $q$select yedek_geri_yukle('{"bicim":"midyatziv-yedek"}')$q$, 'yetkiniz yok');
+select test_hata('yedek izni Logo aktarımını açmaz', $q$select logo_aktar('{"temizle":false}')$q$, 'Logo aktarımı yetkiniz yok');
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
+select yonetim_kullanici_ayarla(:'kullanici', true, '{"yedek_al":true,"logo_aktar":true}') \g /dev/null
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
+select test_esit('izin verilince logo kontrolü görünür', 1, (logo_kontrol() is not null)::int);
+select test_esit('izin verilince kullanıcı Logo aktarır', 1, (logo_aktar('{"temizle":false}') is not null)::int);
+select test_hata('kullanıcı yeni kullanıcı ekleyemez', $q$select yonetim_kullanici_ekle('veli', 'Sifre12345')$q$, 'yalnızca yönetici');
+select test_hata('kullanıcı kullanıcı silemez', $q$select yonetim_kullanici_sil('33333333-3333-3333-3333-333333333333')$q$, 'yalnızca yönetici');
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
+select yonetim_kullanici_ayarla(:'kullanici', true, '{}') \g /dev/null
+
+-- yönetici yeni kullanıcı ekler ve siler
+select yonetim_kullanici_ekle(' Ali ', 'Sifre12345', '{"yedek_al":true,"baska":true}') as ali \gset
+select test_esit('eklenen kullanıcı listede', 3, (select jsonb_array_length(yonetim_kullanicilar())));
+select test_esit('eklenen kullanıcı ali@ticari.app, kullanıcı rolünde, yalnızca bilinen izinle', 1, (select count(*)
+  from jsonb_array_elements(yonetim_kullanicilar()) x where x->>'eposta' = 'ali@ticari.app' and x->>'rol' = 'kullanici'
+   and x->'izinler' = '{"yedek_al": true}'::jsonb and (x->>'aktif')::boolean));
+select test_hata('aynı kullanıcı adı ikinci kez eklenmez', $q$select yonetim_kullanici_ekle('ALI', 'Sifre12345')$q$, 'zaten var');
+select test_hata('boşluklu kullanıcı adı', $q$select yonetim_kullanici_ekle('ali veli', 'Sifre12345')$q$, 'Kullanıcı adı');
+select test_hata('Türkçe harfli kullanıcı adı', $q$select yonetim_kullanici_ekle('şükrü', 'Sifre12345')$q$, 'Kullanıcı adı');
+select test_hata('yeni kullanıcıda kısa şifre', $q$select yonetim_kullanici_ekle('veli', 'kisa')$q$, 'en az 8');
+select test_esit('başarısız eklemeler hesap açmaz', 0, (select count(*) from jsonb_array_elements(yonetim_kullanicilar()) x where x->>'eposta' like 'veli%'));
+reset role;
+select test_esit('giriş hesabı onaylı ve şifresi bcrypt', 1, (select (email_confirmed_at is not null
+  and extensions.crypt('Sifre12345', encrypted_password) = encrypted_password and aud = 'authenticated' and role = 'authenticated'
+  and confirmation_token = '' and recovery_token = '' and email_change = '' and raw_app_meta_data->>'provider' = 'email')::int
+  from auth.users where id = :'ali'));
+select test_esit('giriş kimliği (identity) açıldı', 1, (select count(*) from auth.identities
+  where user_id = :'ali' and provider = 'email' and provider_id = :'ali' and identity_data->>'email' = 'ali@ticari.app'));
+select test_esit('günlükte şifre yok', 0, (select count(*) from islem_gunlugu where ozet like '%Sifre12345%'));
+insert into auth.sessions(user_id) values (:'ali');
+set role authenticated;
+select set_config('request.jwt.claim.sub', :'ali', false) \g /dev/null
+select test_esit('eklenen kullanıcı verilere erişir', 1, ((select count(*) from cari) > 0)::int);
+select test_esit('eklenen kullanıcı izinli olduğu için yedek alır', 1, ((yedek_al()->>'bicim') = 'midyatziv-yedek')::int);
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
+select test_hata('yönetici hesabı silinmez', $q$select yonetim_kullanici_sil('33333333-3333-3333-3333-333333333333')$q$, 'Kendi hesabınızı');
+select yonetim_kullanici_sil(:'ali') \g /dev/null
+select test_esit('silinen kullanıcı listede yok', 2, (select jsonb_array_length(yonetim_kullanicilar())));
+select test_esit('günlükte silme', 1, (select count(*) from islem_gunlugu where ozet = 'ali@ticari.app: kullanıcı silindi'));
+reset role;
+select test_esit('giriş hesabı, kimliği ve oturumu silindi', 0, (select count(*) from auth.users where id = :'ali')
+  + (select count(*) from auth.identities where user_id = :'ali') + (select count(*) from auth.sessions where user_id = :'ali'));
+set role authenticated;
+select set_config('request.jwt.claim.sub', :'ali', false) \g /dev/null
+select test_esit('silinen kullanıcı verilere erişemez', 0, (select count(*) from cari));
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
+select test_hata('silinen kullanıcı ikinci kez silinmez', format('select yonetim_kullanici_sil(%L)', :'ali'), 'Kullanıcı bulunamadı');
 
 -- Güvenlik: yetkisiz kullanıcı ve anonim erişim
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false) \g /dev/null

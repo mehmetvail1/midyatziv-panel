@@ -4,12 +4,17 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ticari_mobil/core/yedek_dosyasi.dart';
+import 'package:ticari_mobil/core/yetki.dart';
 import 'package:ticari_mobil/ekranlar/yedek_ekrani.dart';
 
 import 'yardimci.dart';
 
 /// Bilgisayara yedek: indir -> verileri değiştir -> aynı dosyadan geri yükle (demo veritabanıyla).
 void main() {
+  // Geri yükleme yalnızca yöneticide; demo bu dosyada yönetici gibi açılır.
+  setUp(() => Yetki.demoRol = 'admin');
+  tearDown(() => Yetki.demoRol = 'kullanici');
+
   Future<void> islemBitsin(WidgetTester t, String metin) async {
     for (var i = 0; i < 40 && find.textContaining(metin).evaluate().isEmpty; i++) {
       await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));

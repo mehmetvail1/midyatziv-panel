@@ -47,10 +47,12 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.yetkili where user_id = auth.uid() and aktif and rol = 'admin')
 $$;
 
--- Yönetici her şeye izinlidir; kullanıcıda izin yazılmamışsa açık sayılır.
+-- Yönetici her şeye izinlidir. Kullanıcıda izin yazılmamışsa günlük işler (fiyat, iptal, silme) açık,
+-- yedek alma ve Logo aktarımı kapalı sayılır; bunları yönetici Yönetim panelinden açar.
 create or replace function izin_var(p text) returns boolean
 language sql stable security definer set search_path = public as $$
-  select coalesce((select case when rol = 'admin' then true else coalesce((izinler->>p)::boolean, true) end
+  select coalesce((select case when rol = 'admin' then true
+                               else coalesce((izinler->>p)::boolean, p not in ('yedek_al', 'logo_aktar')) end
                      from public.yetkili where user_id = auth.uid() and aktif), false)
 $$;
 
@@ -209,7 +211,8 @@ begin
   if jsonb_typeof(coalesce(p_izinler, '{}')) <> 'object' then raise exception 'İzinler geçersiz'; end if;
   update yetkili set aktif = coalesce(p_aktif, aktif),
          izinler = (select coalesce(jsonb_object_agg(k, v), '{}') from jsonb_each(coalesce(p_izinler, '{}')) e(k, v)
-                     where k in ('fiyat_degistir', 'fatura_iptal', 'fatura_sil', 'kasa_sil') and jsonb_typeof(v) = 'boolean')
+                     where k in ('fiyat_degistir', 'fatura_iptal', 'fatura_sil', 'kasa_sil', 'yedek_al', 'logo_aktar')
+                       and jsonb_typeof(v) = 'boolean')
    where user_id = p_user and rol = 'kullanici';
   if not found then raise exception 'Kullanıcı bulunamadı (yönetici hesabı buradan değiştirilmez)'; end if;
   insert into islem_gunlugu (kullanici, eposta, tablo, islem, ozet)
@@ -243,6 +246,70 @@ begin
           (select email from auth.users where id = p_user) || ': şifre yönetici tarafından değiştirildi');
 end $$;
 
+-- Yeni kullanıcı hesabı açar (Supabase giriş hesabı + yetkili listesi). Kullanıcı adı "ali" ise hesap
+-- ali@ticari.app olur. Şifre yalnızca bcrypt özetiyle saklanır, günlüğe yazılmaz.
+create or replace function yonetim_kullanici_ekle(p_kullanici text, p_sifre text, p_izinler jsonb default '{}')
+returns uuid
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_ad text := lower(trim(coalesce(p_kullanici, '')));
+  v_eposta text;
+  v_id uuid := gen_random_uuid();
+  v_izin jsonb;
+begin
+  if not yonetici_mi() then raise exception 'Yalnızca yönetici'; end if;
+  v_eposta := case when position('@' in v_ad) > 0 then v_ad else v_ad || '@ticari.app' end;
+  if v_eposta !~ '^[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}$' then
+    raise exception 'Kullanıcı adı yalnızca harf (Türkçe harfsiz), rakam, nokta, - ve _ içerebilir';
+  end if;
+  if length(coalesce(p_sifre, '')) < 8 then raise exception 'Şifre en az 8 karakter olmalı'; end if;
+  if exists (select 1 from auth.users where lower(email) = v_eposta) then
+    raise exception 'Bu kullanıcı adı zaten var: %', v_eposta;
+  end if;
+  select coalesce(jsonb_object_agg(k, v), '{}') into v_izin from jsonb_each(coalesce(p_izinler, '{}')) e(k, v)
+   where k in ('fiyat_degistir', 'fatura_iptal', 'fatura_sil', 'kasa_sil', 'yedek_al', 'logo_aktar')
+     and jsonb_typeof(v) = 'boolean';
+
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+                          raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                          confirmation_token, recovery_token, email_change_token_new, email_change,
+                          email_change_token_current, reauthentication_token, phone_change, phone_change_token,
+                          is_sso_user, is_anonymous)
+  values ('00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', v_eposta,
+          extensions.crypt(p_sifre, extensions.gen_salt('bf')), now(),
+          '{"provider": "email", "providers": ["email"]}', '{"email_verified": true}', now(), now(),
+          '', '', '', '', '', '', '', '', false, false);
+  insert into auth.identities (id, provider_id, user_id, identity_data, provider, created_at, updated_at)
+  values (gen_random_uuid(), v_id::text, v_id,
+          jsonb_build_object('sub', v_id::text, 'email', v_eposta, 'email_verified', false, 'phone_verified', false),
+          'email', now(), now());
+  insert into yetkili (user_id, rol, aktif, izinler) values (v_id, 'kullanici', true, v_izin);
+
+  insert into islem_gunlugu (kullanici, eposta, tablo, islem, ozet)
+  values (auth.uid(), (select email from auth.users where id = auth.uid()), 'kullanici', 'ekle',
+          v_eposta || ': kullanıcı eklendi, izinler ' || v_izin::text);
+  return v_id;
+end $$;
+
+-- Kullanıcı hesabını siler (yönetici hesabı silinmez). Kullanıcının girdiği faturalar ve kayıtlar
+-- silinmez; işlem günlüğünde e-postasıyla görünmeye devam eder.
+create or replace function yonetim_kullanici_sil(p_user uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_eposta text;
+begin
+  if not yonetici_mi() then raise exception 'Yalnızca yönetici'; end if;
+  if p_user = auth.uid() then raise exception 'Kendi hesabınızı silemezsiniz'; end if;
+  if not exists (select 1 from yetkili where user_id = p_user and rol = 'kullanici') then
+    raise exception 'Kullanıcı bulunamadı (yönetici hesabı silinmez)';
+  end if;
+  select email into v_eposta from auth.users where id = p_user;
+  delete from yetkili where user_id = p_user;
+  delete from auth.users where id = p_user;  -- oturumlar ve giriş kimliği de silinir
+  insert into islem_gunlugu (kullanici, eposta, tablo, islem, ozet)
+  values (auth.uid(), (select email from auth.users where id = auth.uid()), 'kullanici', 'sil',
+          coalesce(v_eposta, p_user::text) || ': kullanıcı silindi');
+end $$;
+
 create or replace function yonetim_gunluk(p_sayfa int default 0, p_ara text default '') returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 begin
@@ -263,6 +330,7 @@ declare f text;
 begin
   foreach f in array array['yetkili_mi()','yonetici_mi()','izin_var(text)','benim_rolum()','yonetim_kullanicilar()',
       'yonetim_kullanici_ayarla(uuid, boolean, jsonb)','yonetim_sifre(uuid, text)','yonetim_gunluk(int, text)',
+      'yonetim_kullanici_ekle(text, text, jsonb)','yonetim_kullanici_sil(uuid)',
       '_gunluk()','_izin_fatura()','_izin_kasa()','_izin_fiyat()'] loop
     execute format('revoke all on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);
