@@ -1,3 +1,11 @@
+## Midyatziv Panel 0.8.1 — Sade giriş sayfası
+
+Veritabanı değişmedi.
+
+- Giriş sayfasında yalnızca kullanıcı adı, şifre ve "Giriş yap" var; "Ayarlar / demo modu" bağlantısı kaldırıldı.
+  Bağlantı bilgileri sitenin içinde olduğu için girişten önce ayar gerekmiyor. Demo modu, giriş yapan hesabın
+  Ayarlar ekranında duruyor.
+
 ## Midyatziv Panel 0.8.0 — Kullanıcı ekleme, silme, yedek ve Logo izinleri
 
 Veritabanında `06_yonetim.sql 02_islemler.sql 05_yedek.sql` yeniden çalıştırılır (veri silmez).
