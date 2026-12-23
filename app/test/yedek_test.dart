@@ -48,6 +48,8 @@ void main() {
     };
     await yedekEkraniniAc(t);
     expect(find.text('Henüz bilgisayara yedek alınmadı'), findsOneWidget);
+    expect(find.text('Otomatik gece yedeği'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'Son yedek: .* 02:17 \((bugün|dün)\)$')), findsOneWidget);
     Future<int> sonra() async => ((await oku(t, '/api/cari', {'ara': 'SONRA-1'}))['kayitlar'] as List).length;
     expect(await sonra(), 0);
 

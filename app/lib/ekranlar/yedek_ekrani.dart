@@ -30,6 +30,54 @@ Future<DateTime?> sonYerelYedek() async {
   return t == null ? null : DateTime.tryParse('$t')?.toLocal();
 }
 
+/// Son otomatik gece yedeğinin zamanı. GitHub'daki "Gece yedeği" işi her başarılı yedekten sonra yazar.
+Future<DateTime?> sonGeceYedegi() async {
+  final r = await Api.rpc('yedek_durum');
+  final t = r is Map ? r['son_gece_yedek'] : null;
+  return t == null ? null : DateTime.tryParse('$t')?.toLocal();
+}
+
+/// Ayarlar ve yedek ekranındaki "Otomatik gece yedeği" satırı: son yedeğin günü ve saati.
+class GeceYedegiSatiri extends StatefulWidget {
+  const GeceYedegiSatiri({super.key});
+  @override
+  State<GeceYedegiSatiri> createState() => _GeceYedegiSatiriState();
+}
+
+class _GeceYedegiSatiriState extends State<GeceYedegiSatiri> {
+  late final Future<DateTime?> _son = sonGeceYedegi();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<DateTime?>(
+      future: _son,
+      builder: (context, d) {
+        final t = d.data;
+        // Gece yedeği her gece alınır; 30 saatten eskiyse son gece alınmamış demektir.
+        final eski = t == null || DateTime.now().difference(t) > const Duration(hours: 30);
+        final String alt;
+        if (d.connectionState != ConnectionState.done) {
+          alt = 'Okunuyor…';
+        } else if (d.hasError) {
+          alt = 'Okunamadı: ${d.error}';
+        } else if (t == null) {
+          alt = 'Henüz kayıt yok';
+        } else {
+          alt = 'Son yedek: ${tarih(t)} ${saat(t)} (${kacGunOnce(t)})'
+              '${eski ? ' • Son gece yedek alınmamış görünüyor' : ''}';
+        }
+        final hazir = d.connectionState == ConnectionState.done && !d.hasError;
+        return ListTile(
+          leading: Icon(hazir && !eski ? Icons.cloud_done : Icons.cloud_off,
+              color: hazir && !eski ? Colors.green : (hazir ? Colors.orange : null)),
+          title: const Text('Otomatik gece yedeği'),
+          subtitle: Text(alt),
+        );
+      },
+    );
+  }
+}
+
 String kacGunOnce(DateTime t) {
   final bugun = DateTime.now();
   final g = DateTime(bugun.year, bugun.month, bugun.day).difference(DateTime(t.year, t.month, t.day)).inDays;
@@ -191,8 +239,10 @@ class _YedekEkraniState extends State<YedekEkrani> {
         const Text(
           'Yedek dosyası bütün ürün, cari, fatura, kasa ve stok kayıtlarını içerir ve sizin belirlediğiniz '
           'şifreyle kilitlenir. Şifre olmadan dosya açılamaz; şifreyi unutursanız dosya da kullanılamaz. '
-          'Her gece 03:00\'te alınan otomatik yedek bundan ayrı olarak devam eder.',
+          'Her gece alınan otomatik yedek bundan ayrı olarak devam eder.',
         ),
+        const SizedBox(height: 8),
+        const Card(child: GeceYedegiSatiri()),
         const SizedBox(height: 16),
         FilledButton.icon(
           onPressed: mesgul ? null : _indir,

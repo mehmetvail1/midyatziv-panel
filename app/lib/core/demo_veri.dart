@@ -307,7 +307,13 @@ class DemoVeri {
         _sonYerelYedek = DateTime.now().toUtc().toIso8601String();
         return _sonYerelYedek;
       case 'yedek_durum':
-        return {'son_yerel_yedek': _sonYerelYedek};
+        // Demoda gece yedeği bu gece 02:17'de alınmış gibi görünür.
+        final g = DateTime.now();
+        final gece = DateTime(g.year, g.month, g.day, 2, 17);
+        return {
+          'son_yerel_yedek': _sonYerelYedek,
+          'son_gece_yedek': (gece.isAfter(g) ? gece.subtract(const Duration(days: 1)) : gece).toUtc().toIso8601String(),
+        };
       case 'logo_kontrol':
         bool logo(Map m) => m['logo_ref'] != null;
         final logoUrun = _urun.where(logo).toList();

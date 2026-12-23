@@ -145,6 +145,9 @@ select test_esit('yedek: ürün sayısı yedekte', (select n from once where t =
 select test_esit('yedek: biçim', 1, (select (j->>'bicim' = 'midyatziv-yedek')::int from yedek));
 select yedek_indirildi() \g /dev/null
 select test_esit('yedek: son yerel yedek kaydedildi', 1, ((yedek_durum()->>'son_yerel_yedek') is not null)::int);
+select test_esit('yedek: gece yedeği henüz yok', 1, ((yedek_durum()->>'son_gece_yedek') is null)::int);
+insert into ayar (anahtar, deger) values ('son_gece_yedek', to_jsonb('2026-12-23T03:54:42Z'::text));
+select test_esit('yedek: son gece yedeği görünür', 1, ((yedek_durum()->>'son_gece_yedek') = '2026-12-23T03:54:42Z')::int);
 select cari_kaydet('{"kod":"YENI","ad":"Yedekten sonra açılan"}') \g /dev/null
 delete from fiyat;
 update urun set ad = 'BOZULDU';
