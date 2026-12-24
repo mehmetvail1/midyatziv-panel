@@ -81,6 +81,16 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  test('Son yedeği görme izni kullanıcıda varsayılan açık, yönetici kapatabilir', () {
+    Yetki.rol = 'kullanici';
+    Yetki.izinler = const {};
+    expect(Yetki.izin('yedek_gor'), isTrue);
+    expect(Yetki.izin('yedek_al'), isFalse);
+    Yetki.izinler = {'yedek_gor': false};
+    expect(Yetki.izin('yedek_gor'), isFalse);
+    expect(Yetki.izinAdlari['yedek_gor'], 'Son yedeğin zamanını görebilir');
+  });
+
   testWidgets('Yedek izni verilen kullanıcı Yedekleme\'yi görür, geri yüklemeyi görmez', (t) async {
     await uygulamayiAc(t);
     Yetki.rol = 'kullanici';

@@ -25,6 +25,7 @@ class Yetki {
     'fatura_sil': 'Fatura silebilir',
     'kasa_sil': 'Kasa ve çek işlemi silebilir / geri alabilir',
     'yedek_al': 'Bilgisayara yedek alabilir',
+    'yedek_gor': 'Son yedeğin zamanını görebilir',
     'logo_aktar': 'Logo\'dan veri aktarabilir',
   };
 

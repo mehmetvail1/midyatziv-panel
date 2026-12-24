@@ -4,7 +4,7 @@
 --
 -- yedek_al()            : bütün verileri tek JSON olarak verir (site bunu şifreleyip indirir)
 -- yedek_indirildi()     : son yerel yedeğin zamanını kaydeder
--- yedek_durum()         : son yerel yedeğin ve son otomatik gece yedeğinin zamanı
+-- yedek_durum()         : son yerel yedeğin (yedek_al) ve son otomatik gece yedeğinin (yedek_gor) zamanı
 -- yedek_geri_yukle(p)   : yedek_al() çıktısını geri yükler; mevcut veriler bu yedektekilerle DEĞİŞİR
 -- logo_kontrol()        : Logo'dan aktarılan kart sayıları ve açılış toplamları
 -- =====================================================================
@@ -75,12 +75,15 @@ begin
   return now();
 end $$;
 
+-- Yerel yedeğin zamanı yedek alma iznine (yedek_al), gece yedeğinin zamanı görme iznine (yedek_gor) bağlıdır.
+-- yedek_gor kullanıcıda yazılmamışsa açıktır (06_yonetim.sql izin_var); ikisi de kapalıysa sonuç boştur.
 create or replace function yedek_durum() returns jsonb
 language sql stable security definer set search_path = public as $$
-  select case when izin_var('yedek_al') then
-    jsonb_build_object('son_yerel_yedek', (select deger from ayar where anahtar = 'son_yerel_yedek'),
-                       -- midyatziv-yedek deposundaki "Gece yedeği" işi her başarılı yedekten sonra yazar
-                       'son_gece_yedek', (select deger from ayar where anahtar = 'son_gece_yedek'))
+  select case when izin_var('yedek_al') or izin_var('yedek_gor') then
+    jsonb_build_object(
+      'son_yerel_yedek', case when izin_var('yedek_al') then (select deger from ayar where anahtar = 'son_yerel_yedek') end,
+      -- midyatziv-yedek deposundaki "Gece yedeği" işi her başarılı yedekten sonra yazar
+      'son_gece_yedek', case when izin_var('yedek_gor') then (select deger from ayar where anahtar = 'son_gece_yedek') end)
   end
 $$;
 

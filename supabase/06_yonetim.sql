@@ -11,6 +11,7 @@
 -- - Kullanıcının izinleri: fiyat_degistir, fatura_iptal, fatura_sil, kasa_sil (başlangıçta hepsi açık).
 --   İzinler veritabanında tetikleyicilerle denetlenir; site düğmeleri gizlemenin ötesinde, başka yoldan
 --   yapılan yazmalar da reddedilir.
+-- - yedek_gor (0.10.2): son otomatik gece yedeğinin zamanını görebilir; yazılmamışsa açık sayılır.
 -- - Yedek, geri yükleme, Logo aktarımı ve bu panel yalnızca yöneticiye açıktır (02 ve 05'teki yonetici_mi()).
 -- - islem_gunlugu: ürün, fiyat, cari, kasa kartı, fatura ve elle girilen kasa işlemlerinde kim, ne zaman,
 --   ne yaptı. Yalnızca yönetici okur; kimse değiştiremez.
@@ -211,7 +212,7 @@ begin
   if jsonb_typeof(coalesce(p_izinler, '{}')) <> 'object' then raise exception 'İzinler geçersiz'; end if;
   update yetkili set aktif = coalesce(p_aktif, aktif),
          izinler = (select coalesce(jsonb_object_agg(k, v), '{}') from jsonb_each(coalesce(p_izinler, '{}')) e(k, v)
-                     where k in ('fiyat_degistir', 'fatura_iptal', 'fatura_sil', 'kasa_sil', 'yedek_al', 'logo_aktar')
+                     where k in ('fiyat_degistir', 'fatura_iptal', 'fatura_sil', 'kasa_sil', 'yedek_al', 'yedek_gor', 'logo_aktar')
                        and jsonb_typeof(v) = 'boolean')
    where user_id = p_user and rol = 'kullanici';
   if not found then raise exception 'Kullanıcı bulunamadı (yönetici hesabı buradan değiştirilmez)'; end if;
@@ -267,7 +268,7 @@ begin
     raise exception 'Bu kullanıcı adı zaten var: %', v_eposta;
   end if;
   select coalesce(jsonb_object_agg(k, v), '{}') into v_izin from jsonb_each(coalesce(p_izinler, '{}')) e(k, v)
-   where k in ('fiyat_degistir', 'fatura_iptal', 'fatura_sil', 'kasa_sil', 'yedek_al', 'logo_aktar')
+   where k in ('fiyat_degistir', 'fatura_iptal', 'fatura_sil', 'kasa_sil', 'yedek_al', 'yedek_gor', 'logo_aktar')
      and jsonb_typeof(v) = 'boolean';
 
   insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,

@@ -205,7 +205,8 @@ select test_esit('kullanıcı firma bilgisini okur', 1, ((firma_oku()->>'unvan')
 select test_hata('kullanıcı başkasının şifresini değiştiremez', $q$select yonetim_sifre('11111111-1111-1111-1111-111111111111', 'abcdefgh1')$q$, 'yalnızca yönetici');
 select test_esit('kullanıcı işlem günlüğünü göremez', 0, (select count(*) from islem_gunlugu));
 select test_hata('kullanıcı günlüğe yazamaz', $q$insert into islem_gunlugu (tablo, islem) values ('x', 'y')$q$, 'permission denied');
-select test_esit('kullanıcı yedek durumunu göremez', 1, (yedek_durum() is null)::int);
+select test_esit('kullanıcı yerel yedek zamanını göremez', 1, ((yedek_durum()->'son_yerel_yedek') = 'null'::jsonb)::int);
+select test_esit('kullanıcı gece yedeği zamanını görür (varsayılan açık)', 1, ((yedek_durum()->>'son_gece_yedek') is not null)::int);
 select test_esit('kullanıcı logo kontrolünü göremez', 1, (logo_kontrol() is null)::int);
 -- izinler açıkken kullanıcı her şeyi yapar
 select fatura_kaydet(jsonb_build_object('tur',8,'tarih',current_date,'cari_id',:musteri,'satirlar',
@@ -273,6 +274,19 @@ select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333
 select yonetim_kullanici_ayarla(:'kullanici', true, '{}') \g /dev/null
 select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
 select test_esit('yeniden açılan hesap izinleri varsayılan (açık)', 1, izin_var('fatura_iptal')::int);
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
+
+-- yönetici son yedeği görme iznini kapatır ve açar
+select yonetim_kullanici_ayarla(:'kullanici', true, '{"yedek_gor":false}') \g /dev/null
+select test_esit('yedek görme izni kaydedilir', 1, (select (x->'izinler'->>'yedek_gor') = 'false' from jsonb_array_elements(yonetim_kullanicilar()) x where x->>'user_id' = :'kullanici')::int);
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
+select test_esit('görme izni kapalı kullanıcı yedek durumunu göremez', 1, (yedek_durum() is null)::int);
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
+select yonetim_kullanici_ayarla(:'kullanici', true, '{"yedek_gor":true}') \g /dev/null
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false) \g /dev/null
+select test_esit('görme izni açık kullanıcı gece yedeğini görür', 1, ((yedek_durum()->>'son_gece_yedek') is not null)::int);
+select test_esit('görme izni yerel yedeği göstermez', 1, ((yedek_durum()->'son_yerel_yedek') = 'null'::jsonb)::int);
+select test_hata('görme izni yedek almayı açmaz', 'select yedek_al()', 'yetkiniz yok');
 select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
 
 -- yönetici kullanıcıya yedek ve Logo izni verir
