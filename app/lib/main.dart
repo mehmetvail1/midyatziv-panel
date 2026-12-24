@@ -8,7 +8,7 @@ import 'core/geri_tusu.dart';
 import 'ekranlar/ana_sayfa.dart';
 import 'ekranlar/giris_ekrani.dart';
 
-const uygulamaSurumu = '0.10.1';
+const uygulamaSurumu = '0.10.2';
 
 /// Tarayıcının geri tuşunu uygulama içi ekranlara bağlar (yalnız web'de).
 GeriTusu? geriTusu;

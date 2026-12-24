@@ -102,7 +102,7 @@ class _AyarlarEkraniState extends State<AyarlarEkrani> {
                 subtitle: Text(Yetki.yonetici ? 'Şifreli yedek indir veya yedekten geri yükle' : 'Şifreli yedek indir'),
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const YedekEkrani())),
               ),
-              if (Yetki.izin('yedek_al')) const GeceYedegiSatiri(),
+              if (Yetki.izin('yedek_gor')) const GeceYedegiSatiri(),
               if (Yetki.izin('logo_aktar')) ListTile(
                 leading: const Icon(Icons.upload_file),
                 title: const Text('Logo\'dan veri aktar'),

@@ -1,3 +1,12 @@
+## Midyatziv Panel 0.10.2 — Son yedeği kullanıcılar da görür
+
+Veritabanında `06_yonetim.sql 02_islemler.sql 05_yedek.sql` yeniden çalıştırılır (veri silmez; yalnızca fonksiyonlar).
+
+- **Ayarlar > Otomatik gece yedeği** artık kullanıcı hesaplarında da görünür.
+- **Yeni izin "Son yedeğin zamanını görebilir"** (Yönetim > Kullanıcılar): başlangıçta açık; yönetici kullanıcı
+  bazında kapatabilir. Yedek alma izninden ayrıdır, yedek almayı açmaz.
+- Ekranda görünen sürüm artık doğru (0.10.1 yayınında 0.10.0 yazıyordu); bir test bunu denetliyor.
+
 ## Midyatziv Panel 0.10.1 — Son gece yedeğinin saati
 
 Veritabanında `05_yedek.sql` yeniden çalıştırılır (yalnızca `yedek_durum` fonksiyonu; tablo ve veri değişmez).
@@ -5,7 +14,6 @@ Veritabanında `05_yedek.sql` yeniden çalıştırılır (yalnızca `yedek_durum
 - **Ayarlar > Otomatik gece yedeği:** son otomatik gece yedeğinin günü ve saati görünür (yedek izni olanlarda).
   Son yedek 30 saatten eskiyse uyarı çıkar. Aynı satır Bilgisayara yedek ekranında da var.
 - Gece yedeği artık 03:00 yerine 02:17'de başlar.
-- Ekranda görünen sürüm 0.10.1 olarak düzeltildi (ilk yayında 0.10.0 yazıyordu).
 
 ## Midyatziv Panel 0.9.1 — Fatura listesinden indirme ve paylaşma
 
