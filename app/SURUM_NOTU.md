@@ -5,6 +5,7 @@ Veritabanında `05_yedek.sql` yeniden çalıştırılır (yalnızca `yedek_durum
 - **Ayarlar > Otomatik gece yedeği:** son otomatik gece yedeğinin günü ve saati görünür (yedek izni olanlarda).
   Son yedek 30 saatten eskiyse uyarı çıkar. Aynı satır Bilgisayara yedek ekranında da var.
 - Gece yedeği artık 03:00 yerine 02:17'de başlar.
+- Ekranda görünen sürüm 0.10.1 olarak düzeltildi (ilk yayında 0.10.0 yazıyordu).
 
 ## Midyatziv Panel 0.9.1 — Fatura listesinden indirme ve paylaşma
 
